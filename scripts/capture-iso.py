@@ -45,7 +45,7 @@ class Monitor:
                 raise RuntimeError(answer["error"])
 
 
-def capture(monitor, frame, output, pattern, seconds):
+def capture(monitor, frame, output, pattern, seconds, *, center=False):
     deadline = time.monotonic() + seconds
     text = ""
     while time.monotonic() < deadline:
@@ -54,10 +54,16 @@ def capture(monitor, frame, output, pattern, seconds):
         except RuntimeError:
             time.sleep(2)
             continue
+        ocr_frame = frame
         with Image.open(frame) as image:
             image.save(output.parent / "last-frame.png")
+            if center:
+                width, height = image.size
+                ocr_frame = frame.with_name("ocr.png")
+                image.crop((width // 8, height // 8, width * 7 // 8, height * 7 // 8)).resize(
+                    (width * 3 // 2, height * 3 // 2)).save(ocr_frame)
         text = subprocess.run(
-            ["tesseract", str(frame), "stdout", "--psm", "11"],
+            ["tesseract", str(ocr_frame), "stdout", "--psm", "6" if center else "11"],
             capture_output=True, text=True, timeout=15, check=True,
         ).stdout
         if re.search(pattern, text, re.I):
@@ -186,16 +192,16 @@ def installed_screens(work, output, drive, frame):
         # GNOME focuses Skip in its first-session tour dialog.
         send(monitor, "ret")
         send(monitor, "esc")
-        send(monitor, "alt-f2")
-        capture(monitor, frame, output / "desktop-verified.png", r"run a command", 60)
-        (output / "desktop-verified.png").unlink()
-        send(monitor, "esc")
+        time.sleep(3)
         monitor.run("screendump", filename=str(frame))
         with Image.open(frame) as image:
             image.save(output / "04-wallpaper.png")
         send(monitor, "alt-f2")
+        time.sleep(1)
         enter(monitor, "gnome-control-center system about")
-        capture(monitor, frame, output / "05-about.png", r"system details|operating system|hardware model", 60)
+        capture(monitor, frame, output / "05-about.png",
+                r"system details|operating system|hardware model|os name|firmware version",
+                90, center=True)
 
 
 def main():

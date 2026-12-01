@@ -29,6 +29,7 @@ COPY os/cupik-support os/cupik-windows-apps os/cupik-essentials os/cupik_locale.
 COPY os/cupik-greenboot /etc/greenboot/check/wanted.d/50-cupik-network.sh
 COPY os/org.cupik.Support.desktop os/org.cupik.WindowsApps.desktop os/org.cupik.Essentials.desktop /usr/share/applications/
 COPY os/cupik-audio-observe.service os/cupik-audio-observe.timer os/cupik-boot-health.service os/cupik-boot-health.timer /usr/lib/systemd/user/
+COPY os/90-cupik-splash.toml /usr/lib/bootc/kargs.d/90-cupik-splash.toml
 COPY os/cupik-identity /tmp/cupik-identity
 RUN python3 /tmp/cupik-identity /usr/lib/os-release "$CUPIK_VERSION" \
     && rm /tmp/cupik-identity \
