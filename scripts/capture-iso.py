@@ -14,7 +14,7 @@ from threading import Thread
 import tempfile
 import time
 
-from PIL import Image, ImageStat
+from PIL import Image
 
 
 class Monitor:
@@ -165,7 +165,7 @@ def installed_screens(work, output, drive, frame):
         boot_frames = output / "boot-frames"
         boot_frames.mkdir()
         last = None
-        for index in range(35):
+        for index in range(70):
             try:
                 monitor.run("screendump", filename=str(frame))
             except RuntimeError:
@@ -174,7 +174,7 @@ def installed_screens(work, output, drive, frame):
             with Image.open(frame) as image:
                 thumbnail = image.resize((64, 48))
                 compact = thumbnail.tobytes()
-                if compact != last and max(ImageStat.Stat(thumbnail).mean) > 5:
+                if compact != last and max(high for _, high in thumbnail.getextrema()) >= 12:
                     image.save(boot_frames / f"{index:02}.png")
                 last = compact
             time.sleep(0.5)
@@ -183,6 +183,9 @@ def installed_screens(work, output, drive, frame):
         time.sleep(1)
         enter(monitor, "testonly")
         time.sleep(25)
+        # GNOME focuses Skip in its first-session tour dialog.
+        send(monitor, "ret")
+        send(monitor, "esc")
         send(monitor, "alt-f2")
         capture(monitor, frame, output / "desktop-verified.png", r"run a command", 60)
         (output / "desktop-verified.png").unlink()
