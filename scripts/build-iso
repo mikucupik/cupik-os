@@ -53,7 +53,7 @@ if [[ ${#images[@]} -ne 1 ]]; then
     exit 1
 fi
 artifact="cupik-os-$version-$arch.iso"
-"$repo/scripts/brand-iso" "${images[0]}" "$work/$artifact" "$version"
+"$repo/scripts/brand-iso" "${images[0]}" "$work/$artifact" "$version" "$image"
 mv -- "$work/$artifact" "$output/$artifact"
 (cd -- "$output" && sha256sum -- "$artifact" > SHA256SUMS)
 printf '%s\n' "$output/$artifact"

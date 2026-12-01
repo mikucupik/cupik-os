@@ -12,7 +12,10 @@ else
     dnf clean all
 fi
 
-dnf -y install greenboot libnotify librsvg2-tools plymouth-plugin-script plymouth-scripts
+dnf -y install --setopt=install_weak_deps=False greenboot libnotify librsvg2-tools plymouth-plugin-script plymouth-scripts
+if rpm -q greenboot-default-health-checks >/dev/null; then
+    dnf -y remove --no-autoremove greenboot-default-health-checks
+fi
 for brand in fedora-logos fedora-remix-logos; do
     if rpm -q "$brand" >/dev/null; then
         dnf -y swap "$brand" generic-logos

@@ -4,6 +4,7 @@ set -euo pipefail
 source_iso=$1
 output_iso=$2
 version=$3
+image=$4
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 branding="$repo/build_files/branding"
 work=$(mktemp -d)
@@ -19,10 +20,19 @@ Product=CUPIK OS
 Version=$version
 BugURL=https://github.com/mikucupik/cupik-os/issues
 IsFinal=False
-UUID=202612010000.$(uname -m)
+UUID=$(date -u +%Y%m%d%H%M).$(uname -m)
 STAMP
 (cd -- "$product" && find . -print0 | cpio --null -o -H newc | gzip -n > "$work/product.img")
-maps=(-map "$work/product.img" /images/product.img)
+xorriso -indev "$source_iso" -osirrox on -extract /images/install.img "$work/install-original.img"
+unsquashfs -processors 2 -d "$work/installer" "$work/install-original.img"
+podman run --pull=never --rm --security-opt label=disable --entrypoint /usr/bin/bash \
+    -v "$work/installer:/installer" \
+    -v "$branding/rebrand-installer.sh:/rebrand-installer.sh:ro" \
+    "$image" /rebrand-installer.sh
+install -m 0644 "$pixmaps/"*.png "$work/installer/usr/share/anaconda/pixmaps/"
+mksquashfs "$work/installer" "$work/install.img" -comp zstd -processors 2
+rm -rf -- "$work/installer" "$work/install-original.img"
+maps=(-map "$work/product.img" /images/product.img -map "$work/install.img" /images/install.img)
 for path in /EFI/BOOT/grub.cfg /boot/grub2/grub.cfg /isolinux/isolinux.cfg; do
     config="$work/${path//\//_}"
     if xorriso -indev "$source_iso" -osirrox on -extract "$path" "$config" 2>"$work/extract.log"; then
@@ -31,6 +41,15 @@ for path in /EFI/BOOT/grub.cfg /boot/grub2/grub.cfg /isolinux/isolinux.cfg; do
         maps+=(-map "$config" "$path")
     fi
 done
+if [[ -s "$repo/build_files/trust/cosign.pub" ]]; then
+    # Keep offline installation: this records the signature policy for future
+    # pulls and does not fetch the registry image during the Anaconda install.
+    kickstart="$work/osbuild.ks"
+    xorriso -indev "$source_iso" -osirrox on -extract /osbuild.ks "$kickstart"
+    grep -q '^bootc switch --mutate-in-place --transport registry ' "$kickstart"
+    sed -i 's/^bootc switch --mutate-in-place --transport registry /bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry /' "$kickstart"
+    maps+=(-map "$kickstart" /osbuild.ks)
+fi
 xorriso -indev "$source_iso" -outdev "$output_iso" -overwrite on \
     "${maps[@]}" -boot_image any replay -commit
 implantisomd5 --force "$output_iso"

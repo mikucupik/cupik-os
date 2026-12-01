@@ -32,10 +32,19 @@ dconf update
 
 install -m 0644 "$src"/cupik.{plymouth,script} /usr/share/plymouth/themes/cupik/
 plymouth-set-default-theme cupik
+# OSTree provides /var/roothome at boot, but dracut resolves /root while
+# assembling the initramfs in the container.
+if [[ -L /root && ! -e /root ]]; then
+    install -d -m 0700 /var/roothome
+    trap 'rmdir /var/roothome' EXIT
+fi
+initramfs_built=0
 for module_dir in /usr/lib/modules/*; do
     [[ -e "$module_dir/initramfs.img" ]] || continue
     DRACUT_NO_XATTR=1 dracut --no-hostonly --kver "${module_dir##*/}" --reproducible \
         --add "ostree plymouth" --force "$module_dir/initramfs.img"
     chmod 0600 "$module_dir/initramfs.img"
+    initramfs_built=1
     lsinitrd "$module_dir/initramfs.img" | grep 'themes/cupik/cupik.plymouth' >/dev/null
 done
+test "$initramfs_built" -eq 1

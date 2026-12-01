@@ -74,8 +74,8 @@ zapewnia m.in. VLC z Flathub przez instalator podstawowych aplikacji.
 
 Po wypchnięciu `main` workflow publikuje obie architektury do GHCR
 i buduje ISO x86-64 z przetestowanego digestu OCI. W **Actions → CUPIK OS
-builds → Artifacts** znajduje się archiwum `cupik-os-0.2.0-dev-x86_64`
-z obrazem `.iso` i plikiem `.sha256`. ISO zawiera graficzny instalator
+builds → Artifacts** znajduje się archiwum `cupik-os-0.3.0-dev-x86_64`
+z obrazem `.iso` i plikiem `SHA256SUMS`. ISO zawiera graficzny instalator
 Anaconda bez automatycznego wyboru ani czyszczenia dysku.
 
 ## Programy Windows
@@ -89,16 +89,15 @@ ani uruchamiania programów Windows na ARM64.
 ## Kolejne wydanie i różne komputery
 
 Wersję obrazu określa `CUPIK_VERSION`. ISO z CI wskazuje na
-`ghcr.io/<właściciel>/<repozytorium>:0.2.0-dev`. Po pierwszej publikacji
-ustaw widoczność pakietu GHCR na **Public**, aby zainstalowany system mógł
-pobierać obraz bez logowania. Workflow używa wbudowanego tokenu GitHuba.
-Tag jest kanałem deweloperskim i kolejne udane publikacje OCI go
-aktualizują. Obrazy CUPIK nie mają jeszcze własnego podpisu.
+`ghcr.io/mikucupik/cupik-os:0.3.0-dev`. Pipeline budowy publikuje
+kandydata wskazującego na konkretny commit. Podpis, promocję tagu
+i publikację na serwer plików opisuje [procedura wydania](release.md).
 
 W sekcji informacji o systemie używana jest nazwa CUPIK OS. Obraz
 zachowuje identyfikator bazowej Fedory dla narzędzi wymagających rozpoznania
-dystrybucji. Anaconda i menu instalatora nadal korzystają z oznaczeń
-Fedory. Instalator pozwala wybrać język i układ klawiatury.
+dystrybucji. ISO zawiera osobny obraz produktu, który podmienia logo
+i nazwę produktu po uruchomieniu Anacondy. Instalator pozwala wybrać
+język i układ klawiatury.
 
 Aplikacja „CUPIK Podstawowe aplikacje” daje jeden graficzny krok instalacji
 LibreOffice, VLC i KeePassXC z Flathub na koncie użytkownika. Pobrany
@@ -117,5 +116,4 @@ przeglądarka zdjęć pozostają częścią bazowego pulpitu GNOME.
 
 Workflow buduje OCI i sprawdza CLI osobno na ARM64 i x86-64. Build w CI
 nie potwierdza jeszcze rozruchu ISO ani zgodności fizycznego sprzętu.
-Zapisywać model, wersję obrazu i wynik każdej próby. Przypadek bez próby
-pozostaje „niezweryfikowany”.
+Sprawdzony sprzęt i wyniki zapisuj w [rejestrze testów](hardware.md).

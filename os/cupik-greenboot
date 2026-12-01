@@ -1,3 +1,5 @@
 #!/usr/bin/bash
 # Greenboot wanted.d: this observation never requests a rollback.
+# Wait briefly for NetworkManager startup, without requiring internet.
+nm-online --wait-for-startup --quiet --timeout=8 || true
 exec /usr/bin/cupik-boot-health wifi
