@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=CUPIK Essentials
+Name[pl]=CUPIK Podstawowe aplikacje
+Name[fi]=CUPIK Perussovellukset
+Comment=Install office, media and password management apps
+Comment[pl]=Zainstaluj aplikacje do dokumentów, filmów i haseł
+Comment[fi]=Asenna toimisto-, media- ja salasananhallintasovellukset
+Exec=/usr/bin/cupik-essentials
+Icon=system-software-install
+Terminal=false
+Categories=System;

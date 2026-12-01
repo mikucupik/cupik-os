@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=CUPIK Update Check
+Name[pl]=CUPIK Kontrola aktualizacji
+Name[fi]=CUPIK Päivityksen tarkistus
+Comment=Compare hardware before and after an update
+Comment[pl]=Porównaj wykrywalność sprzętu przed aktualizacją i po niej
+Comment[fi]=Vertaa laitteita ennen päivitystä ja sen jälkeen
+Exec=/usr/bin/cupik-update-check
+Icon=system-software-update
+Terminal=false
+Categories=System;

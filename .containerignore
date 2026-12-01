@@ -1,0 +1,13 @@
+.git
+target
+*.sqlite*
+build
+*.iso
+*.qcow2
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+.env

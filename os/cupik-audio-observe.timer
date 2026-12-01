@@ -1,0 +1,11 @@
+[Unit]
+Description=Record changes to default audio devices
+PartOf=graphical-session.target
+
+[Timer]
+OnActiveSec=15s
+OnUnitInactiveSec=30s
+AccuracySec=5s
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+locale_helper="$(dirname -- "${BASH_SOURCE[0]}")/cupik_locale.py"
+tr() { python3 "$locale_helper" "$1"; }
+app=com.usebottles.bottles
+
+if [[ $(uname -m) != x86_64 ]]; then
+    zenity --info --no-markup --text="$(tr 'Instalowanie programów Windows przez ten kreator jest dostępne w wydaniu CUPIK na komputery x86-64.')"
+    exit 0
+fi
+if ! flatpak info "$app" >/dev/null 2>&1; then
+    if ! zenity --question --no-markup --title="$(tr 'CUPIK · Programy Windows')" \
+        --text="$(tr 'Doinstalować z Flathub narzędzie do uruchamiania wybranych programów Windows? Pobranie wymaga połączenia z internetem.')"; then
+        exit 0
+    fi
+    if ! { flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo &&
+        flatpak install --user --noninteractive -y flathub "$app"; } 2>&1 |
+        zenity --progress --pulsate --auto-close --no-cancel --title="$(tr 'CUPIK · Pobieranie obsługi aplikacji Windows')" --text="$(tr 'Pobieranie i instalacja…')"; then
+        zenity --error --text="$(tr 'Instalacja nie powiodła się. Sprawdź połączenie z internetem i dostępne miejsce, a potem spróbuj ponownie.')"
+        exit 1
+    fi
+fi
+
+if ! flatpak run "$app"; then
+    zenity --error --text="$(tr 'Nie udało się otworzyć narzędzia. Spróbuj ponownie z menu Programy Windows.')"
+    exit 1
+fi

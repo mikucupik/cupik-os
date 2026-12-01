@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+locale_helper="$(dirname -- "${BASH_SOURCE[0]}")/cupik_locale.py"
+tr() { python3 "$locale_helper" "$1"; }
+
+if ! zenity --question --no-markup --title="CUPIK · $(tr 'Podstawowe aplikacje')" \
+    --text="$(tr 'Zainstalować LibreOffice, VLC i KeePassXC z Flathub? Potrzebne jest połączenie z internetem. Aplikacje zostaną dodane tylko do Twojego konta.')"; then
+    exit 0
+fi
+
+if ! { flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo &&
+    flatpak install --user --noninteractive -y flathub \
+        org.libreoffice.LibreOffice org.videolan.VLC org.keepassxc.KeePassXC; } 2>&1 |
+    zenity --progress --pulsate --auto-close --no-cancel --title="CUPIK · $(tr 'Podstawowe aplikacje')" \
+        --text="$(tr 'Pobieranie i instalacja…')"; then
+    zenity --error --text="$(tr 'Instalacja nie powiodła się. Sprawdź połączenie z internetem i dostępne miejsce, a potem spróbuj ponownie.')"
+    exit 1
+fi
+
+zenity --info --text="$(tr 'Aplikacje są gotowe. Znajdziesz je w menu GNOME.')"

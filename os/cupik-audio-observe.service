@@ -1,0 +1,9 @@
+[Unit]
+Description=CUPIK audio device observation
+PartOf=graphical-session.target
+After=pipewire-pulse.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/cupik-support observe
+NoNewPrivileges=yes

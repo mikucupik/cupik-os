@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=CUPIK Support
+Name[pl]=CUPIK Sprawdź i napraw
+Name[fi]=CUPIK Tarkista ja korjaa
+Comment=Restore audio settings and test playback
+Comment[pl]=Przywróć ustawienia dźwięku i sprawdź odtwarzanie
+Comment[fi]=Palauta ääniasetukset ja testaa äänentoisto
+Exec=/usr/bin/cupik-support
+Icon=help-browser
+Terminal=false
+Categories=System;

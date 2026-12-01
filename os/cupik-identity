@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+"""Set the product identity while preserving Fedora compatibility keys."""
+import re
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+version = sys.argv[2]
+if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[a-zA-Z0-9.-]+)?", version):
+    raise SystemExit("Invalid CUPIK release version")
+fields = {
+    "NAME": "CUPIK OS",
+    "PRETTY_NAME": f"CUPIK OS {version}",
+    "CUPIK_VERSION": version,
+    "LOGO": "computer",
+}
+lines = [line for line in path.read_text().splitlines() if line.partition("=")[0] not in fields]
+lines.extend(f'{key}="{value}"' for key, value in fields.items())
+path.write_text("\n".join(lines) + "\n")

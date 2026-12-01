@@ -1,0 +1,9 @@
+[customizations.installer.kickstart]
+contents = """
+graphical
+"""
+
+[customizations.iso]
+volume_id = "CUPIK-OS-DEV"
+application_id = "CUPIK OS"
+publisher = "CUPIK OS"

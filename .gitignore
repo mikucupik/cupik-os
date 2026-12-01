@@ -1,0 +1,17 @@
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+build/
+target/
+*.iso
+*.iso.sha256
+*.qcow2
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+.env
+.DS_Store
+__pycache__/

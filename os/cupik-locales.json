@@ -1,0 +1,278 @@
+{
+  "Głośniki / słuchawki": {
+    "en": "Speakers / headphones",
+    "fi": "Kaiuttimet / kuulokkeet"
+  },
+  "Mikrofon": {
+    "en": "Microphone",
+    "fi": "Mikrofoni"
+  },
+  "Nie udało się odczytać lub zmienić ustawień audio. Otwórz Ustawienia → Dźwięk i spróbuj ponownie.": {
+    "en": "Could not read or change sound settings. Open Settings → Sound and try again.",
+    "fi": "Ääniasetuksia ei voitu lukea tai muuttaa. Avaa Asetukset → Ääni ja yritä uudelleen."
+  },
+  "Ustawienie zmieniło się od otwarcia okna. Wybierz działanie ponownie.": {
+    "en": "The setting changed after this window opened. Choose the action again.",
+    "fi": "Asetus muuttui ikkunan avaamisen jälkeen. Valitse toiminto uudelleen."
+  },
+  "{device}: podłącz zapisane urządzenie i spróbuj ponownie.": {
+    "en": "{device}: connect the saved device and try again.",
+    "fi": "{device}: liitä tallennettu laite ja yritä uudelleen."
+  },
+  "System nie potwierdził zmiany audio.": {
+    "en": "The system could not verify the audio change.",
+    "fi": "Järjestelmä ei voinut vahvistaa ääniasetuksen muutosta."
+  },
+  "Zmiana nie powiodła się. Sprawdź bieżące urządzenia w Ustawieniach → Dźwięk.": {
+    "en": "The change failed. Check the current devices in Settings → Sound.",
+    "fi": "Muutos epäonnistui. Tarkista käytössä olevat laitteet kohdassa Asetukset → Ääni."
+  },
+  "Nie udało się otworzyć okna pomocy CUPIK.": {
+    "en": "Could not open the CUPIK help window.",
+    "fi": "CUPIKin ohjeikkunaa ei voitu avata."
+  },
+  "Działanie": {
+    "en": "Action",
+    "fi": "Toiminto"
+  },
+  "Nie udało się odtworzyć próbki. Sprawdź głośność i wyjście audio.": {
+    "en": "Could not play the sample. Check the volume and audio output.",
+    "fi": "Näytettä ei voitu toistaa. Tarkista äänenvoimakkuus ja äänilähtö."
+  },
+  "wcześniej podłączone urządzenie": {
+    "en": "previously connected device",
+    "fi": "aiemmin liitetty laite"
+  },
+  "pierwszy pomiar": {
+    "en": "first observation",
+    "fi": "ensimmäinen havainto"
+  },
+  "CUPIK · Historia audio": {
+    "en": "CUPIK · Audio history",
+    "fi": "CUPIK · Äänihistoria"
+  },
+  "Brak zapisanych zmian audio.": {
+    "en": "No audio changes have been recorded.",
+    "fi": "Ääniasetusten muutoksia ei ole tallennettu."
+  },
+  "Brak wcześniejszej zmiany audio do cofnięcia.": {
+    "en": "There is no audio change to undo.",
+    "fi": "Kumottavia ääniasetusten muutoksia ei ole."
+  },
+  "Podłącz poprzednie urządzenie. CUPIK może cofnąć zmianę, gdy urządzenie jest dostępne.": {
+    "en": "Connect the previous device so CUPIK can undo the change.",
+    "fi": "Liitä edellinen laite, jotta CUPIK voi kumota muutoksen."
+  },
+  "CUPIK · Cofnij zmianę audio": {
+    "en": "CUPIK · Undo audio change",
+    "fi": "CUPIK · Kumoa ääniasetuksen muutos"
+  },
+  "Przywrócić wybrane urządzenie audio?": {
+    "en": "Restore the selected audio device?",
+    "fi": "Palautetaanko valittu äänilaite käyttöön?"
+  },
+  "System potwierdził zmianę wyjścia. Odtworzyć próbkę dźwięku?": {
+    "en": "The output has changed. Play a sound sample?",
+    "fi": "Äänilähtö vaihdettiin. Toistetaanko ääninäyte?"
+  },
+  "Jeśli próbki nie było słychać, sprawdź głośność i wyciszenie w Ustawieniach → Dźwięk.": {
+    "en": "If you could not hear the sample, check the volume and mute settings in Settings → Sound.",
+    "fi": "Jos et kuullut näytettä, tarkista äänenvoimakkuus ja mykistys kohdassa Asetukset → Ääni."
+  },
+  "System potwierdził zmianę wejścia. Sprawdź poziom mikrofonu w Ustawieniach → Dźwięk.": {
+    "en": "The input changed. Check the microphone level in Settings → Sound.",
+    "fi": "Äänitulo vaihdettiin. Tarkista mikrofonin taso kohdassa Asetukset → Ääni."
+  },
+  "Podaj nazwę zestawu, np. Dom albo Biuro.": {
+    "en": "Name this setup, for example Home or Office.",
+    "fi": "Anna kokoonpanolle nimi, esimerkiksi Koti tai Toimisto."
+  },
+  "Użyj nazwy zestawu o długości do 80 znaków.": {
+    "en": "Use a name of at most 80 characters.",
+    "fi": "Käytä enintään 80 merkin nimeä."
+  },
+  "Zapisać bieżące urządzenia w miejsce tego zestawu?": {
+    "en": "Replace this setup with the current devices?",
+    "fi": "Korvataanko tämä kokoonpano nykyisillä laitteilla?"
+  },
+  "Wybierz dostępne wyjście i mikrofon w Ustawieniach → Dźwięk.": {
+    "en": "Choose an available output and microphone in Settings → Sound.",
+    "fi": "Valitse käytettävissä oleva äänilähtö ja mikrofoni kohdassa Asetukset → Ääni."
+  },
+  "Zapisano zestaw audio.": {
+    "en": "Audio setup saved.",
+    "fi": "Äänikokoonpano tallennettu."
+  },
+  "Najpierw zapisz bieżący zestaw audio.": {
+    "en": "Save your current audio setup first.",
+    "fi": "Tallenna ensin nykyinen äänikokoonpano."
+  },
+  "CUPIK · Przywróć zestaw audio": {
+    "en": "CUPIK · Restore audio setup",
+    "fi": "CUPIK · Palauta äänikokoonpano"
+  },
+  "Przywrócić wyjście i mikrofon z zestawu „{label}”?": {
+    "en": "Restore the output and microphone from “{label}”?",
+    "fi": "Palautetaanko kokoonpanon ”{label}” äänilähtö ja mikrofoni?"
+  },
+  "CUPIK · Sprawdź i napraw": {
+    "en": "CUPIK · Check and repair",
+    "fi": "CUPIK · Tarkista ja korjaa"
+  },
+  "Zobacz, co zmieniło się w audio": {
+    "en": "See what changed in sound settings",
+    "fi": "Katso ääniasetusten muutokset"
+  },
+  "Cofnij zmianę urządzenia audio": {
+    "en": "Undo an audio device change",
+    "fi": "Kumoa äänilaitteen vaihto"
+  },
+  "Zapisz bieżący zestaw audio": {
+    "en": "Save the current audio setup",
+    "fi": "Tallenna nykyinen äänikokoonpano"
+  },
+  "Przywróć zapisany zestaw audio": {
+    "en": "Restore a saved audio setup",
+    "fi": "Palauta tallennettu äänikokoonpano"
+  },
+  "Sprawdź, czy słychać dźwięk": {
+    "en": "Check whether sound is audible",
+    "fi": "Tarkista, kuuluuko ääni"
+  },
+  "Czy było słychać próbkę dźwięku?": {
+    "en": "Could you hear the sound sample?",
+    "fi": "Kuulitko ääninäytteen?"
+  },
+  "Otwórz Ustawienia → Dźwięk. Sprawdź wyciszenie i wybierz urządzenie wyjściowe, a potem powtórz próbę.": {
+    "en": "Open Settings → Sound. Check mute and choose the output device, then try again.",
+    "fi": "Avaa Asetukset → Ääni. Tarkista mykistys ja valitse äänilähtö, sitten yritä uudelleen."
+  },
+  "Nie udało się utworzyć katalogu pomiarów CUPIK.": {
+    "en": "Could not create the CUPIK measurements folder.",
+    "fi": "CUPIKin mittauskansiota ei voitu luoda."
+  },
+  "CUPIK · Kontrola aktualizacji": {
+    "en": "CUPIK · Update check",
+    "fi": "CUPIK · Päivityksen tarkistus"
+  },
+  "Wybierz działanie": {
+    "en": "Choose an action",
+    "fi": "Valitse toiminto"
+  },
+  "Zapisz stan przed aktualizacją": {
+    "en": "Save the state before updating",
+    "fi": "Tallenna tila ennen päivitystä"
+  },
+  "Sprawdź stan po aktualizacji": {
+    "en": "Check the state after updating",
+    "fi": "Tarkista tila päivityksen jälkeen"
+  },
+  "Zapisano punkt odniesienia. Po aktualizacji i restarcie otwórz tę aplikację ponownie.": {
+    "en": "Baseline saved. Reopen this app after updating and restarting.",
+    "fi": "Vertailutiedot tallennettu. Avaa sovellus uudelleen päivityksen ja uudelleenkäynnistyksen jälkeen."
+  },
+  "Nie udało się zapisać punktu odniesienia.": {
+    "en": "Could not save the baseline.",
+    "fi": "Vertailutietoja ei voitu tallentaa."
+  },
+  "Najpierw zapisz punkt odniesienia przed aktualizacją.": {
+    "en": "Save a baseline before updating.",
+    "fi": "Tallenna vertailutiedot ennen päivitystä."
+  },
+  "CUPIK · Wynik kontroli": {
+    "en": "CUPIK · Check results",
+    "fi": "CUPIK · Tarkistuksen tulokset"
+  },
+  "Nie udało się porównać stanu. Sprawdź, czy zapisano punkt odniesienia.": {
+    "en": "Could not compare the results. Check that you saved a baseline.",
+    "fi": "Tuloksia ei voitu verrata. Tarkista, että vertailutiedot on tallennettu."
+  },
+  "Instalowanie programów Windows przez ten kreator jest dostępne w wydaniu CUPIK na komputery x86-64.": {
+    "en": "This Windows app setup is available on the x86-64 edition of CUPIK.",
+    "fi": "Tämä Windows-ohjelmien asennustyökalu on käytettävissä CUPIKin x86-64-versiossa."
+  },
+  "CUPIK · Programy Windows": {
+    "en": "CUPIK · Windows apps",
+    "fi": "CUPIK · Windows-ohjelmat"
+  },
+  "Doinstalować z Flathub narzędzie do uruchamiania wybranych programów Windows? Pobranie wymaga połączenia z internetem.": {
+    "en": "Install the tool for running selected Windows apps from Flathub? The download requires internet access.",
+    "fi": "Asennetaanko Flathubista työkalu valittujen Windows-ohjelmien käyttöön? Lataaminen vaatii internetyhteyden."
+  },
+  "CUPIK · Pobieranie obsługi aplikacji Windows": {
+    "en": "CUPIK · Downloading Windows app support",
+    "fi": "CUPIK · Ladataan Windows-ohjelmien tukea"
+  },
+  "Pobieranie i instalacja…": {
+    "en": "Downloading and installing…",
+    "fi": "Ladataan ja asennetaan…"
+  },
+  "Instalacja nie powiodła się. Sprawdź połączenie z internetem i dostępne miejsce, a potem spróbuj ponownie.": {
+    "en": "Installation failed. Check your internet connection and available space, then try again.",
+    "fi": "Asennus epäonnistui. Tarkista internetyhteys ja vapaa levytila, sitten yritä uudelleen."
+  },
+  "Nie udało się otworzyć narzędzia. Spróbuj ponownie z menu Programy Windows.": {
+    "en": "Could not open the tool. Try again from the Windows Apps menu.",
+    "fi": "Työkalua ei voitu avata. Yritä uudelleen Windows-ohjelmat-valikosta."
+  },
+  "Oba pomiary wykonano podczas tego samego uruchomienia. Po restarcie powtórz kontrolę.": {
+    "en": "Both measurements were taken during the same boot. Repeat the check after restarting.",
+    "fi": "Molemmat mittaukset tehtiin samalla käynnistyskerralla. Toista tarkistus uudelleenkäynnistyksen jälkeen."
+  },
+  "Pomiary pochodzą z dwóch uruchomień systemu.": {
+    "en": "The measurements come from two different boots.",
+    "fi": "Mittaukset tehtiin eri käynnistyskerroilla."
+  },
+  "Nie udało się ustalić, czy pomiary rozdzielał restart.": {
+    "en": "Could not determine whether the system restarted between measurements.",
+    "fi": "Ei voitu selvittää, käynnistettiinkö järjestelmä uudelleen mittausten välillä."
+  },
+  "Adapter Wi-Fi": {
+    "en": "Wi-Fi adapter",
+    "fi": "Wi-Fi-sovitin"
+  },
+  "Karta dźwiękowa": {
+    "en": "Sound card",
+    "fi": "Äänikortti"
+  },
+  "Interfejs wideo": {
+    "en": "Video interface",
+    "fi": "Videoliitäntä"
+  },
+  "widoczny w obu pomiarach": {
+    "en": "detected in both measurements",
+    "fi": "havaittu molemmissa mittauksissa"
+  },
+  "widoczny wcześniej, teraz niewidoczny": {
+    "en": "previously detected, now missing",
+    "fi": "havaittu aiemmin, nyt ei havaittu"
+  },
+  "brak potwierdzonego pomiaru porównawczego": {
+    "en": "no confirmed comparison result",
+    "fi": "ei vahvistettua vertailutulosta"
+  },
+  "Wersja kernela: {before} → {after}": {
+    "en": "Kernel version: {before} → {after}",
+    "fi": "Ytimen versio: {before} → {after}"
+  },
+  "Wykryto zmianę uruchomionego wdrożenia.": {
+    "en": "The booted deployment changed.",
+    "fi": "Käynnistetty järjestelmäversio on muuttunut."
+  },
+  "Sprawdź połączenie urządzenia i ponów pomiar. Sam wynik nie ustala przyczyny.": {
+    "en": "Check the device connection and repeat the measurement. This result alone does not establish a cause.",
+    "fi": "Tarkista laitteen liitäntä ja toista mittaus. Tulos ei yksin kerro syytä."
+  },
+  "Podstawowe aplikacje": {
+    "en": "Essentials",
+    "fi": "Perussovellukset"
+  },
+  "Zainstalować LibreOffice, VLC i KeePassXC z Flathub? Potrzebne jest połączenie z internetem. Aplikacje zostaną dodane tylko do Twojego konta.": {
+    "en": "Install LibreOffice, VLC and KeePassXC from Flathub? An internet connection is required. The apps will be installed for your account only.",
+    "fi": "Asennetaanko LibreOffice, VLC ja KeePassXC Flathubista? Asennus vaatii internetyhteyden. Sovellukset asennetaan vain omalle tilillesi."
+  },
+  "Aplikacje są gotowe. Znajdziesz je w menu GNOME.": {
+    "en": "The apps are ready. You can find them in the GNOME app menu.",
+    "fi": "Sovellukset ovat valmiina. Löydät ne GNOMEn sovellusvalikosta."
+  }
+}

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=CUPIK Windows Apps
+Name[pl]=CUPIK Programy Windows
+Name[fi]=CUPIK Windows-ohjelmat
+Comment=Set up and open selected Windows programs
+Comment[pl]=Skonfiguruj i otwórz wybrane programy Windows
+Comment[fi]=Asenna ja avaa valittuja Windows-ohjelmia
+Exec=/usr/bin/cupik-windows-apps
+Icon=system-software-install
+Terminal=false
+Categories=System;

@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $(uname -s) != Linux ]] || ! command -v podman >/dev/null; then
+    echo "Budowa ISO wymaga Linuksa z Podmanem." >&2
+    exit 1
+fi
+if [[ $EUID -ne 0 ]]; then
+    echo "Uruchom przez sudo, aby kompilacja i Image Builder używały tego samego magazynu Podmana." >&2
+    exit 1
+fi
+
+case "$(uname -m)" in
+    x86_64) arch=x86_64 ;;
+    aarch64) arch=arm64 ;;
+    *) echo "Obsługiwane hosty to x86_64 i ARM64." >&2; exit 1 ;;
+esac
+repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+output=${1:-"$repo/build"}
+install -d -- "$output"
+output=$(cd -- "$output" && pwd -P)
+storage=$(podman info --format '{{.Store.GraphRoot}}')
+cache="$output/.cupik-osbuild"
+install -d -- "$cache"
+work=$(mktemp -d /var/tmp/cupik-iso.XXXXXXXX)
+trap 'rm -rf -- "$work"' EXIT
+image=${CUPIK_IMAGE_REF:-localhost/cupik-os:dev}
+version=${CUPIK_VERSION:-0.2.0-dev}
+case "$arch" in
+    x86_64) default_base=ghcr.io/ublue-os/silverblue-main:44 ;;
+    arm64) default_base=quay.io/fedora/fedora-silverblue:44 ;;
+esac
+
+build_args=(--build-arg "CUPIK_VERSION=$version" --build-arg "BASE_IMAGE=${CUPIK_BASE_IMAGE:-$default_base}")
+if [[ -n ${CUPIK_ZENITY_RPM_URL:-} ]]; then
+    build_args+=(--build-arg "ZENITY_RPM_URL=$CUPIK_ZENITY_RPM_URL")
+fi
+if [[ ${CUPIK_USE_EXISTING_IMAGE:-0} == 1 ]]; then
+    podman image exists "$image"
+else
+    podman build "${build_args[@]}" --tag "$image" "$repo"
+fi
+podman run --rm --privileged --pull=newer --security-opt label=type:unconfined_t \
+    -v "$storage:/var/lib/containers/storage" \
+    -v "$repo/os/installer.toml:/config.toml:ro" \
+    -v "$work:/output" -v "$cache:/store" \
+    quay.io/centos-bootc/bootc-image-builder:latest \
+    --type anaconda-iso --rootfs btrfs "$image"
+
+mapfile -d '' -t images < <(find "$work" -name '*.iso' -type f -size +0c -print0)
+if [[ ${#images[@]} -ne 1 ]]; then
+    echo "Image Builder nie przygotował jednego pliku ISO." >&2
+    exit 1
+fi
+artifact="cupik-os-$version-$arch.iso"
+mv -- "${images[0]}" "$output/$artifact"
+(cd -- "$output" && sha256sum -- "$artifact" > "$artifact.sha256")
+printf '%s\n' "$output/$artifact"
