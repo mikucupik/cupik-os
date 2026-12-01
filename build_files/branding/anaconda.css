@@ -1,0 +1,22 @@
+.logo-sidebar {
+    background-color: #1E5C52;
+    background-image: none;
+}
+
+.logo {
+    background-image: url('/usr/share/anaconda/pixmaps/sidebar-logo.png');
+    background-position: 50% 24px;
+    background-repeat: no-repeat;
+    background-color: transparent;
+}
+
+.product-logo {
+    background-image: none;
+    background-color: transparent;
+}
+
+AnacondaSpokeWindow #nav-box {
+    background-color: #1E5C52;
+    background-image: none;
+    color: #EDF1EC;
+}

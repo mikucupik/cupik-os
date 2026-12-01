@@ -11,7 +11,9 @@ work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 product="$work/product"
 pixmaps="$product/usr/share/anaconda/pixmaps"
-install -d "$pixmaps"
+install -d "$pixmaps" "$product/etc/anaconda/conf.d"
+install -m 0644 "$branding/anaconda.conf" "$product/etc/anaconda/conf.d/99-cupik.conf"
+install -m 0644 "$branding/anaconda.css" "$pixmaps/cupik.css"
 rsvg-convert -w 128 -h 128 "$branding/cupik.svg" -o "$pixmaps/sidebar-logo.png"
 cp "$pixmaps/sidebar-logo.png" "$pixmaps/anaconda_header.png"
 cat > "$product/.buildstamp" <<STAMP
@@ -29,7 +31,9 @@ podman run --pull=never --rm --security-opt label=disable --entrypoint /usr/bin/
     -v "$work/installer:/installer" \
     -v "$branding/rebrand-installer.sh:/rebrand-installer.sh:ro" \
     "$image" /rebrand-installer.sh
-install -m 0644 "$pixmaps/"*.png "$work/installer/usr/share/anaconda/pixmaps/"
+# Apply the same defaults inside install.img, as well as in product.img.
+cp -a "$product/usr/." "$work/installer/usr/"
+cp -a "$product/etc/." "$work/installer/etc/"
 mksquashfs "$work/installer" "$work/install.img" -comp zstd -processors 2
 rm -rf -- "$work/installer" "$work/install-original.img"
 maps=(-map "$work/product.img" /images/product.img -map "$work/install.img" /images/install.img)
