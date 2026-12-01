@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: cupik-os-${{ github.ref }}
+  group: cupik-os-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 env:

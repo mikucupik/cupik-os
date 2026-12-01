@@ -33,8 +33,11 @@ przez `bootc status --json`. Jeśli źródło nie wymusza podpisu, przejdź na
 właściwy kanał przez
 `sudo bootc switch --enforce-container-sigpolicy ghcr.io/mikucupik/cupik-os:0.3.0-dev`
 i uruchom ponownie. Instalator z osadzonym kluczem zapisuje tę politykę
-dla nowych instalacji. Domyślna reguła bazowego obrazu pozostaje bez zmian. Reguła CUPIK
-obowiązuje dla `ghcr.io/mikucupik/cupik-os`.
+dla nowych instalacji. Reguła CUPIK obowiązuje dla
+`ghcr.io/mikucupik/cupik-os`. Jeśli bazowa polityka akceptowała
+wszystkie obrazy domyślnie, instalator polityki przenosi tę regułę do
+obsługiwanych transportów i ustawia globalne odrzucanie wymagane przez
+bootc. Istniejące reguły konkretnych rejestrów pozostają w pliku.
 
 ### Test aktualizacji w maszynie wirtualnej
 

@@ -25,10 +25,12 @@ class WifiTest(unittest.TestCase):
             self.assertEqual(health.wifi_check(), {"status": "no_network"})
 
     def test_connection_reports_wifi_instead_of_ethernet(self):
-        for value, expected in ((4, "online"), (3, "no_internet"), (2, "portal"), (0, "unchecked")):
+        cases = ((4, 1, "online"), (3, 0, "no_internet"), (2, 1, "portal"),
+                 (0, 1, "unchecked"), (1, 1, "no_internet"))
+        for ipv4, ipv6, expected in cases:
             outputs = ["uuid:wifi:wlp1s0", "infrastructure", "full",
-                       "/org/freedesktop/NetworkManager/Devices/1", f"u {value}", "u 1"]
-            with self.subTest(value=value), patch.object(health, "run", side_effect=outputs):
+                       "/org/freedesktop/NetworkManager/Devices/1", f"u {ipv4}", f"u {ipv6}"]
+            with self.subTest(ipv4=ipv4, ipv6=ipv6), patch.object(health, "run", side_effect=outputs):
                 self.assertEqual(health.wifi_check(), {"status": expected})
 
 

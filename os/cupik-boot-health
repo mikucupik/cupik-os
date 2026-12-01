@@ -12,7 +12,7 @@ from cupik_locale import tr
 
 BOOT_ID = Path("/proc/sys/kernel/random/boot_id")
 WIFI = Path("/run/cupik-health/wifi.json")
-CONNECTIVITY = {0: "unchecked", 1: "no_internet", 2: "portal", 3: "no_internet", 4: "online"}
+CONNECTIVITY = {0: "unchecked", 1: "not_routed", 2: "portal", 3: "no_internet", 4: "online"}
 
 
 def result(status):
@@ -64,7 +64,7 @@ def wifi_check():
                         path, "org.freedesktop.NetworkManager.Device", family)
             states.append(CONNECTIVITY.get(int(value[2:]), "unchecked")
                           if value and value.startswith("u ") and value[2:].isdigit() else "unchecked")
-    for status in ("online", "portal", "unchecked"):
+    for status in ("online", "portal", "no_internet", "unchecked"):
         if status in states:
             return result(status)
     return result("no_internet")
@@ -79,8 +79,14 @@ def sound_check():
         devices = json.loads(entries)
     except ValueError:
         return result("unchecked")
+    if not isinstance(devices, list):
+        return result("unchecked")
+    if not devices or sink == "auto_null":
+        return result("no_output")
     device = next((item for item in devices if item.get("name") == sink), None)
-    if not device or sink == "auto_null" or device.get("properties", {}).get("device.class") == "abstract":
+    if not device:
+        return result("unchecked")
+    if device.get("properties", {}).get("device.class") == "abstract":
         return result("no_output")
     if device.get("mute"):
         return result("muted")
