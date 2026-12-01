@@ -6,6 +6,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import re
+import shutil
 import socket
 import subprocess
 import sys
@@ -17,7 +18,7 @@ from PIL import Image, ImageStat
 
 
 class Monitor:
-    def __init__(self, path):
+    def __init__(self, path, emulator):
         self.socket = socket.socket(socket.AF_UNIX)
         self.socket.settimeout(8)
         deadline = time.monotonic() + 30
@@ -26,7 +27,7 @@ class Monitor:
                 self.socket.connect(str(path))
                 break
             except (FileNotFoundError, ConnectionRefusedError):
-                if time.monotonic() >= deadline:
+                if emulator.poll() is not None or time.monotonic() >= deadline:
                     raise
                 time.sleep(0.25)
         self.stream = self.socket.makefile("rwb")
@@ -73,17 +74,24 @@ def boot(work, log, *args):
     monitor_path = work / "qmp"
     monitor_path.unlink(missing_ok=True)
     kvm = Path("/dev/kvm").exists()
+    code = Path("/usr/share/OVMF/OVMF_CODE_4M.fd")
+    variables = work / "OVMF_VARS.fd"
+    shutil.copyfile("/usr/share/OVMF/OVMF_VARS_4M.fd", variables)
     with log.open("w") as stream:
         emulator = subprocess.Popen([
             "qemu-system-x86_64", "-machine", "q35", "-accel",
             "kvm" if kvm else "tcg,thread=multi",
             "-cpu", "host" if kvm else "max", "-smp", "2", "-m", "4096",
-            "-vga", "virtio", "-bios", "/usr/share/OVMF/OVMF_CODE_4M.fd",
+            "-vga", "virtio",
+            "-drive", f"if=pflash,unit=0,format=raw,readonly=on,file={code}",
+            "-drive", f"if=pflash,unit=1,format=raw,file={variables}",
             "-display", "none", "-qmp", f"unix:{monitor_path},server=on,wait=off",
             *args,
         ], stdout=stream, stderr=subprocess.STDOUT)
         try:
-            yield emulator, Monitor(monitor_path)
+            yield emulator, Monitor(monitor_path, emulator)
+        except ConnectionError as error:
+            raise RuntimeError(log.read_text(errors="replace")) from error
         finally:
             emulator.terminate()
             emulator.wait(timeout=15)
@@ -198,6 +206,7 @@ def main():
                   "-nic", "none", "-serial", "none") as (_, monitor):
             capture(monitor, frame, output / "01-boot-menu.png",
                     r"test this media|troubleshooting", 90)
+            send(monitor, "home")
             send(monitor, "ret")
             capture(monitor, frame, output / "02-anaconda.png",
                     r"welcome to|installation summary|installation destination|what language", 600)
