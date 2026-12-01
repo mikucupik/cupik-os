@@ -1,0 +1,163 @@
+#!/usr/bin/python3
+"""Boot-local results from Greenboot and the graphical session."""
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+from tempfile import NamedTemporaryFile
+
+from cupik_audio import play_tone
+from cupik_locale import tr
+
+BOOT_ID = Path("/proc/sys/kernel/random/boot_id")
+WIFI = Path("/run/cupik-health/wifi.json")
+CONNECTIVITY = {0: "unchecked", 1: "no_internet", 2: "portal", 3: "no_internet", 4: "online"}
+
+
+def result(status):
+    return {"status": status}
+
+
+def run(*args):
+    try:
+        proc = subprocess.run(args, capture_output=True, text=True, timeout=12,
+                              env={**os.environ, "LC_ALL": "C"})
+        if proc.returncode == 0:
+            return proc.stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return None
+
+
+def wifi_check():
+    profiles = run("nmcli", "-t", "-e", "no", "-f", "UUID,TYPE,DEVICE", "connection", "show")
+    if profiles is None:
+        return result("unchecked")
+    saved = []
+    for line in profiles.splitlines():
+        fields = line.split(":", 2)
+        if len(fields) != 3:
+            return result("unchecked")
+        uuid, kind, device = fields
+        if kind not in {"wifi", "802-11-wireless"}:
+            continue
+        mode = run("nmcli", "-g", "802-11-wireless.mode", "connection", "show", "uuid", uuid)
+        if mode in {"", "--", "infrastructure"}:
+            saved.append(device)
+    if not saved:
+        return result("unchecked")
+    devices = [device for device in saved if device not in {"", "--"}]
+    if not devices:
+        return result("no_network")
+    if run("nmcli", "-w", "10", "networking", "connectivity", "check") is None:
+        return result("unchecked")
+    # Read each Wi-Fi interface's connectivity so Ethernet cannot mask a Wi-Fi issue.
+    states = []
+    for device in devices:
+        path = run("nmcli", "-g", "GENERAL.DBUS-PATH", "device", "show", device)
+        if not path or not path.startswith("/org/freedesktop/NetworkManager/Devices/"):
+            states.append("unchecked")
+            continue
+        for family in ("Ip4Connectivity", "Ip6Connectivity"):
+            value = run("busctl", "--timeout=3s", "get-property", "org.freedesktop.NetworkManager",
+                        path, "org.freedesktop.NetworkManager.Device", family)
+            states.append(CONNECTIVITY.get(int(value[2:]), "unchecked")
+                          if value and value.startswith("u ") and value[2:].isdigit() else "unchecked")
+    for status in ("online", "portal", "unchecked"):
+        if status in states:
+            return result(status)
+    return result("no_internet")
+
+
+def sound_check():
+    sink = run("pactl", "get-default-sink")
+    entries = run("pactl", "--format=json", "list", "sinks")
+    if entries is None:
+        return result("unchecked")
+    try:
+        devices = json.loads(entries)
+    except ValueError:
+        return result("unchecked")
+    device = next((item for item in devices if item.get("name") == sink), None)
+    if not device or sink == "auto_null" or device.get("properties", {}).get("device.class") == "abstract":
+        return result("no_output")
+    if device.get("mute"):
+        return result("muted")
+    volumes = [item.get("value", 0) for item in device.get("volume", {}).values()]
+    if volumes and max(volumes) == 0:
+        return result("muted")
+    try:
+        return result("sample_played" if play_tone(sink) else "playback_failed")
+    except (OSError, subprocess.SubprocessError):
+        return result("playback_failed")
+
+
+def write(path, data, mode):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.parent.chmod(0o700 if mode == 0o600 else 0o755)
+    with NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as file:
+        temporary = Path(file.name)
+        try:
+            os.fchmod(file.fileno(), mode)
+            json.dump(data, file)
+            file.write("\n")
+            file.flush()
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+def read(path, boot_id=None):
+    if path:
+        try:
+            data = json.loads(path.read_text())
+            if (isinstance(data, dict) and isinstance(data.get("status"), str)
+                    and (boot_id is None or boot_id == data.get("boot_id"))):
+                return data
+        except (OSError, ValueError):
+            pass
+    return result("unchecked")
+
+
+MESSAGES = {
+    "unchecked": "Nie sprawdzono",
+    "no_network": "Brak połączenia z zapisaną siecią",
+    "no_internet": "Połączono z Wi-Fi, ale test dostępu do internetu się nie powiódł",
+    "portal": "Sieć wymaga zalogowania w przeglądarce",
+    "online": "Połączono z Wi-Fi i potwierdzono dostęp do internetu",
+    "no_output": "Brak dostępnego wyjścia audio",
+    "muted": "Wyjście dźwięku jest wyciszone",
+    "sample_played": "System odtworzył próbkę. Czy było ją słychać, można sprawdzić w narzędziu Sprawdź i napraw.",
+    "playback_failed": "Nie udało się odtworzyć próbki",
+}
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("action", choices=("wifi", "session", "json", "summary"))
+    action = parser.parse_args().action
+    if action == "wifi":
+        wifi = wifi_check()
+        write(WIFI, wifi, 0o644)
+        print(json.dumps(wifi))
+        return
+    boot_id = BOOT_ID.read_text().strip()
+    state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state")
+    audio = state / "cupik" / "boot-health" / "audio.json"
+    previous = read(audio, boot_id)
+    if action == "session" and "boot_id" not in previous:
+        write(audio, {**sound_check(), "boot_id": boot_id}, 0o600)
+        run("notify-send", "--app-name=CUPIK OS", tr("CUPIK sprawdził uruchomienie"),
+            tr("Wyniki znajdziesz w aplikacji CUPIK Kontrola aktualizacji."))
+    data = {"schema": 1, "wifi": read(WIFI),
+            "audio": result(read(audio, boot_id)["status"])}
+    if action == "json":
+        print(json.dumps(data, indent=2))
+    if action == "summary":
+        for key, label in (("wifi", "Wi-Fi"), ("audio", "Dźwięk")):
+            print(f"{tr(label)} — {tr(MESSAGES.get(data[key]['status'], MESSAGES['unchecked']))}")
+
+
+if __name__ == "__main__":
+    main()

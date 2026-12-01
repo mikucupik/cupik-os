@@ -1,0 +1,9 @@
+[Unit]
+Description=Run the CUPIK audio check after the desktop is ready
+PartOf=graphical-session.target
+
+[Timer]
+OnActiveSec=20s
+
+[Install]
+WantedBy=graphical-session.target

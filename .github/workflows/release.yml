@@ -1,0 +1,123 @@
+name: Publish signed CUPIK release
+on:
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: Successful CUPIK build run ID for this main commit
+        required: true
+        type: string
+      promote:
+        description: Publish the version tag after testing the signed candidate
+        type: boolean
+        default: false
+      promote_legacy:
+        description: Update the existing 0.2.0-dev tag after the migration test
+        type: boolean
+        default: false
+      upload_r2:
+        description: Upload ISO and SHA256SUMS to Cloudflare R2
+        type: boolean
+        default: false
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: cupik-release
+  cancel-in-progress: false
+
+env:
+  CUPIK_VERSION: 0.3.0-dev
+  IMAGE: ghcr.io/mikucupik/cupik-os
+
+jobs:
+  sign:
+    if: github.ref == 'refs/heads/main' && github.repository == 'mikucupik/cupik-os'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Validate source and public key
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN: ${{ inputs.build_run }}
+        run: |
+          [[ "$BUILD_RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" |
+            jq -e --arg sha "$GITHUB_SHA" '.path == ".github/workflows/build.yml" and .head_branch == "main" and .head_sha == $sha and .conclusion == "success"'
+          test -s build_files/trust/cosign.pub
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6
+        with:
+          cosign-release: v3.1.3
+      - name: Sign and verify index and both platform digests
+        id: signature
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: |
+          test -n "$COSIGN_PRIVATE_KEY"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          ref="$IMAGE:candidate-$GITHUB_SHA"
+          digest=$(docker buildx imagetools inspect "$ref" | awk '/^Digest:/ && !printed {print $2; printed=1}')
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          index="$IMAGE@$digest"
+          manifests=$(docker buildx imagetools inspect --raw "$index")
+          jq -e '[.manifests[].platform | select(.os=="linux") | .architecture] | sort == ["amd64","arm64"]' <<< "$manifests"
+          mapfile -t children < <(jq -r '.manifests[].digest' <<< "$manifests")
+          key=build_files/trust/cosign.pub
+          for member in "$digest" "${children[@]}"; do
+            if ! cosign verify --new-bundle-format=false --key "$key" "$IMAGE@$member" >/dev/null; then
+              cosign sign -y --new-bundle-format=false --use-signing-config=false \
+                --key env://COSIGN_PRIVATE_KEY "$IMAGE@$member"
+              cosign verify --new-bundle-format=false --key "$key" "$IMAGE@$member" >/dev/null
+            fi
+          done
+          printf 'digest=%s\n' "$digest" >> "$GITHUB_OUTPUT"
+      - name: Promote verified version
+        if: inputs.promote
+        env:
+          DIGEST: ${{ steps.signature.outputs.digest }}
+        run: |
+          docker buildx imagetools create --tag "$IMAGE:$CUPIK_VERSION" "$IMAGE@$DIGEST"
+          cosign verify --new-bundle-format=false --key build_files/trust/cosign.pub "$IMAGE:$CUPIK_VERSION"
+      - name: Advance legacy 0.2 channel
+        if: inputs.promote && inputs.promote_legacy
+        env:
+          DIGEST: ${{ steps.signature.outputs.digest }}
+        run: docker buildx imagetools create --tag "$IMAGE:0.2.0-dev" "$IMAGE@$DIGEST"
+
+  r2:
+    if: inputs.promote && inputs.upload_r2
+    needs: sign
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build_run }}
+          name: cupik-os-${{ env.CUPIK_VERSION }}-x86_64
+          path: release
+      - name: Publish ISO and SHA256SUMS
+        working-directory: release
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ vars.R2_ENDPOINT }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: |
+          : "${AWS_ACCESS_KEY_ID:?}" "${AWS_SECRET_ACCESS_KEY:?}" "${R2_ENDPOINT:?}" "${R2_BUCKET:?}"
+          [[ "$R2_ENDPOINT" =~ ^https://[a-f0-9]+\.r2\.cloudflarestorage\.com$ ]]
+          iso="cupik-os-$CUPIK_VERSION-x86_64.iso"
+          sha256sum --strict --check SHA256SUMS
+          s3="s3://$R2_BUCKET"
+          aws --endpoint-url "$R2_ENDPOINT" --region auto s3 cp "$iso" "$s3/$iso" --only-show-errors
+          aws --endpoint-url "$R2_ENDPOINT" --region auto s3 cp SHA256SUMS "$s3/SHA256SUMS" \
+            --cache-control no-cache --content-type text/plain --only-show-errors
+          aws --endpoint-url "$R2_ENDPOINT" --region auto s3 cp "$s3/SHA256SUMS" - | cmp SHA256SUMS -

@@ -13,13 +13,17 @@ fi
 if ! action=$(zenity --list --radiolist --title="$(tr 'CUPIK · Kontrola aktualizacji')" \
     --text="$(tr 'Wybierz działanie')" --column="" --column="ID" --column="$(tr 'Działanie')" \
     --hide-column=2 --print-column=2 --width=510 --height=260 \
-    TRUE snapshot "$(tr 'Zapisz stan przed aktualizacją')" \
+    TRUE boot "$(tr 'Zobacz wyniki po uruchomieniu')" \
+    FALSE snapshot "$(tr 'Zapisz stan przed aktualizacją')" \
     FALSE check "$(tr 'Sprawdź stan po aktualizacji')"); then
     exit 0
 fi
 
 db="$state_directory/reliability.sqlite"
 case "$action" in
+    boot)
+        cupik-boot-health summary | zenity --text-info --title="$(tr 'CUPIK · Wynik kontroli')" --width=600 --height=360
+        ;;
     snapshot)
         if cupik-reliabilityd --db "$db" snapshot >/dev/null 2>&1; then
             zenity --info --text="$(tr 'Zapisano punkt odniesienia. Po aktualizacji i restarcie otwórz tę aplikację ponownie.')"

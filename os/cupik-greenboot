@@ -1,0 +1,3 @@
+#!/usr/bin/bash
+# Greenboot wanted.d: this observation never requests a rollback.
+exec /usr/bin/cupik-boot-health wifi

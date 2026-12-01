@@ -1,0 +1,34 @@
+Window.SetBackgroundTopColor(0.067, 0.180, 0.173);
+Window.SetBackgroundBottomColor(0.118, 0.361, 0.322);
+logo = Image("cupik.png");
+mark = Sprite(logo);
+mark.SetX(Window.GetX() + (Window.GetWidth() - logo.GetWidth()) / 2);
+mark.SetY(Window.GetY() + (Window.GetHeight() - logo.GetHeight()) / 2);
+
+// Keep messages and the password prompt visible on encrypted installations.
+message = Sprite();
+prompt = Sprite();
+fun text_at(sprite, text, offset) {
+    image = Image.Text(text, 0.93, 0.95, 0.93);
+    sprite.SetImage(image);
+    sprite.SetX(Window.GetX() + (Window.GetWidth() - image.GetWidth()) / 2);
+    sprite.SetY(Window.GetY() + Window.GetHeight() / 2 + offset);
+}
+fun show_message(text) { text_at(message, text, 158); }
+fun show_password(text, bullets) {
+    stars = "";
+    for (i = 0; i < bullets; i++) stars += "*";
+    text_at(prompt, text + "  " + stars, 111);
+    prompt.SetOpacity(1);
+}
+fun show_question(text, entry) {
+    text_at(prompt, text + "  " + entry, 111);
+    prompt.SetOpacity(1);
+}
+fun show_normal() { prompt.SetOpacity(0); }
+fun hide_message(text) { show_message(""); }
+Plymouth.SetMessageFunction(show_message);
+Plymouth.SetHideMessageFunction(hide_message);
+Plymouth.SetDisplayPasswordFunction(show_password);
+Plymouth.SetDisplayQuestionFunction(show_question);
+Plymouth.SetDisplayNormalFunction(show_normal);

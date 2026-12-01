@@ -11,3 +11,20 @@ else
     dnf -y install zenity python3 pulseaudio-utils flatpak
     dnf clean all
 fi
+
+dnf -y install greenboot libnotify librsvg2-tools plymouth-plugin-script plymouth-scripts
+for brand in fedora-logos fedora-remix-logos; do
+    if rpm -q "$brand" >/dev/null; then
+        dnf -y swap "$brand" generic-logos
+    fi
+done
+mapfile -t split_logos < <(rpm -qa --qf '%{NAME}\n' | awk '/^fedora-logos-/ {print}')
+if (( ${#split_logos[@]} )); then
+    dnf -y remove --no-autoremove "${split_logos[@]}"
+fi
+dnf clean all
+bash /ctx/branding/install.sh
+if [[ -s /ctx/trust/cosign.pub ]]; then
+    openssl pkey -pubin -in /ctx/trust/cosign.pub -noout
+    python3 /ctx/trust/install.py /ctx/trust/cosign.pub
+fi

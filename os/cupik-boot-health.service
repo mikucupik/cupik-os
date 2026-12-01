@@ -1,0 +1,9 @@
+[Unit]
+Description=CUPIK boot health report for the graphical session
+PartOf=graphical-session.target
+After=pipewire-pulse.service wireplumber.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/cupik-boot-health session
+NoNewPrivileges=yes

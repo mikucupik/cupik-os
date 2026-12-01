@@ -274,5 +274,61 @@
   "Aplikacje są gotowe. Znajdziesz je w menu GNOME.": {
     "en": "The apps are ready. You can find them in the GNOME app menu.",
     "fi": "Sovellukset ovat valmiina. Löydät ne GNOMEn sovellusvalikosta."
+  },
+  "Wi-Fi": {
+    "en": "Wi-Fi",
+    "fi": "Wi-Fi"
+  },
+  "Dźwięk": {
+    "en": "Sound",
+    "fi": "Ääni"
+  },
+  "Nie sprawdzono": {
+    "en": "Not checked",
+    "fi": "Ei tarkistettu"
+  },
+  "Brak połączenia z zapisaną siecią": {
+    "en": "No connection to a saved network",
+    "fi": "Ei yhteyttä tallennettuun verkkoon"
+  },
+  "Połączono z Wi-Fi, ale test dostępu do internetu się nie powiódł": {
+    "en": "Connected to Wi-Fi, but the internet check failed",
+    "fi": "Wi-Fi-yhteys toimii, mutta internetyhteyden tarkistus epäonnistui"
+  },
+  "Sieć wymaga zalogowania w przeglądarce": {
+    "en": "The network requires browser sign-in",
+    "fi": "Verkko vaatii kirjautumisen selaimessa"
+  },
+  "Połączono z Wi-Fi i potwierdzono dostęp do internetu": {
+    "en": "Connected to Wi-Fi with verified internet access",
+    "fi": "Wi-Fi on yhdistetty ja internetyhteys vahvistettu"
+  },
+  "Brak dostępnego wyjścia audio": {
+    "en": "No sound output is available",
+    "fi": "Äänilähtöä ei ole käytettävissä"
+  },
+  "Wyjście dźwięku jest wyciszone": {
+    "en": "The sound output is muted",
+    "fi": "Äänilähtö on mykistetty"
+  },
+  "System odtworzył próbkę. Czy było ją słychać, można sprawdzić w narzędziu Sprawdź i napraw.": {
+    "en": "The system played a sample. Use Check and Repair to confirm that you can hear it.",
+    "fi": "Järjestelmä toisti näytteen. Voit tarkistaa sen kuuluvuuden Tarkista ja korjaa -työkalussa."
+  },
+  "Nie udało się odtworzyć próbki": {
+    "en": "The sample could not be played",
+    "fi": "Näytteen toisto epäonnistui"
+  },
+  "CUPIK sprawdził uruchomienie": {
+    "en": "CUPIK checked this startup",
+    "fi": "CUPIK tarkisti käynnistyksen"
+  },
+  "Wyniki znajdziesz w aplikacji CUPIK Kontrola aktualizacji.": {
+    "en": "See the results in CUPIK Update Check.",
+    "fi": "Tulokset näkyvät CUPIKin päivitystarkistuksessa."
+  },
+  "Zobacz wyniki po uruchomieniu": {
+    "en": "Show startup check results",
+    "fi": "Näytä käynnistystarkistuksen tulokset"
   }
 }

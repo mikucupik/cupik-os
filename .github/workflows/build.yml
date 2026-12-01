@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  CUPIK_VERSION: 0.2.0-dev
+  CUPIK_VERSION: 0.3.0-dev
 
 jobs:
   image:
@@ -37,7 +37,7 @@ jobs:
       amd64: ${{ steps.push.outputs.amd64 }}
       arm64: ${{ steps.push.outputs.arm64 }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Install build tools
@@ -48,7 +48,11 @@ jobs:
           bash -n os/cupik-windows-apps
           bash -n os/cupik-essentials
           bash -n scripts/build-iso
+          bash -n scripts/brand-iso
           bash -n build_files/build.sh
+          bash -n build_files/branding/install.sh
+          bash -n os/cupik-greenboot
+          python3 -m unittest discover -s tests
           python3 -m json.tool os/cupik-locales.json > /dev/null
           desktop-file-validate os/*.desktop
       - name: Test Rust workspace and build the system image
@@ -68,10 +72,15 @@ jobs:
             for cmd in cupik-reliabilityd cupik-update-check cupik-support cupik-essentials cupik-windows-apps flatpak; do
               command -v "$cmd"
             done
+            test -x /etc/greenboot/check/wanted.d/50-cupik-network.sh
+            test -L /usr/lib/systemd/user/graphical-session.target.wants/cupik-boot-health.timer
+            test -s /usr/share/pixmaps/cupik-logo.png
+            test -s /usr/share/backgrounds/cupik/cupik.png
+            if rpm -qa --qf "%{NAME}\n" | grep -Ex "fedora-logos(-.*)?|fedora-remix-logos"; then exit 1; fi
             if [[ $(uname -m) == x86_64 ]]; then
               ffmpeg -hide_banner -decoders | grep -E "[[:space:]]h264[[:space:]]"
             fi
-            grep -q "^CUPIK_VERSION=\"0.2.0-dev\"" /usr/lib/os-release
+            grep -q "^CUPIK_VERSION=\"0.3.0-dev\"" /usr/lib/os-release
             work=$(mktemp -d)
             cupik-reliabilityd --db "$work/check.sqlite" snapshot
             status=0
@@ -101,7 +110,7 @@ jobs:
       contents: read
       packages: write
     steps:
-      - name: Publish manifest
+      - name: Publish candidate manifest
         env:
           GH_TOKEN: ${{ github.token }}
           AMD64_DIGEST: ${{ needs.image.outputs.amd64 }}
@@ -111,7 +120,7 @@ jobs:
           [[ "$AMD64_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]
           [[ "$ARM64_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]
           printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          docker buildx imagetools create --tag "$image:$CUPIK_VERSION" \
+          docker buildx imagetools create --tag "$image:candidate-$GITHUB_SHA" \
             "$image@$AMD64_DIGEST" "$image@$ARM64_DIGEST"
 
   iso:
@@ -123,13 +132,13 @@ jobs:
       contents: read
       packages: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Prepare runner
         run: |
           sudo apt-get update
-          sudo apt-get install -y podman xorriso
+          sudo apt-get install -y podman xorriso cpio isomd5sum librsvg2-bin
           # Reclaim preinstalled SDK space for the OCI layers and ISO staging.
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
           df -h /
@@ -142,22 +151,24 @@ jobs:
           ref="$image:$CUPIK_VERSION"
           printf '%s' "$GH_TOKEN" | sudo podman login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           sudo podman pull --platform linux/amd64 "$image@$AMD64_DIGEST"
-          # The installed system uses the version tag for subsequent updates.
+          # The installed system will track this tag after the signed release.
           sudo podman tag "$image@$AMD64_DIGEST" "$ref"
           sudo env CUPIK_USE_EXISTING_IMAGE=1 CUPIK_IMAGE_REF="$ref" CUPIK_VERSION="$CUPIK_VERSION" scripts/build-iso
       - name: Verify the SHA-256 and UEFI boot entry
         working-directory: build
         run: |
           iso="cupik-os-$CUPIK_VERSION-x86_64.iso"
-          sha256sum --check "$iso.sha256"
+          sha256sum --check SHA256SUMS
+          checkisomd5 "$iso"
+          xorriso -indev "$iso" -ls /images/product.img
           xorriso -indev "$iso" -report_el_torito plain > "$RUNNER_TEMP/eltorito.txt"
           cat "$RUNNER_TEMP/eltorito.txt"
           grep -Eq '^El Torito boot img[[:space:]]*:[[:space:]]*[0-9]+[[:space:]]+UEFI[[:space:]]+y' "$RUNNER_TEMP/eltorito.txt"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: cupik-os-${{ env.CUPIK_VERSION }}-x86_64
           path: |
             build/cupik-os-*-x86_64.iso
-            build/cupik-os-*-x86_64.iso.sha256
+            build/SHA256SUMS
           compression-level: 0
           if-no-files-found: error

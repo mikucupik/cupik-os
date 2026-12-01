@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+source_iso=$1
+output_iso=$2
+version=$3
+repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+branding="$repo/build_files/branding"
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+product="$work/product"
+pixmaps="$product/usr/share/anaconda/pixmaps"
+install -d "$pixmaps"
+rsvg-convert -w 128 -h 128 "$branding/cupik.svg" -o "$pixmaps/sidebar-logo.png"
+cp "$pixmaps/sidebar-logo.png" "$pixmaps/anaconda_header.png"
+cat > "$product/.buildstamp" <<STAMP
+[Main]
+Product=CUPIK OS
+Version=$version
+BugURL=https://github.com/mikucupik/cupik-os/issues
+IsFinal=False
+UUID=202612010000.$(uname -m)
+STAMP
+(cd -- "$product" && find . -print0 | cpio --null -o -H newc | gzip -n > "$work/product.img")
+maps=(-map "$work/product.img" /images/product.img)
+for path in /EFI/BOOT/grub.cfg /boot/grub2/grub.cfg /isolinux/isolinux.cfg; do
+    config="$work/${path//\//_}"
+    if xorriso -indev "$source_iso" -osirrox on -extract "$path" "$config" 2>"$work/extract.log"; then
+        # The menu text is independent of the Fedora class and boot arguments.
+        sed -E -i '/^[[:space:]]*(menuentry|menu label|menu title)/I s/(Fedora Linux|Fedora|CUPIK OS)( 44)?/CUPIK OS '"$version"'/g' "$config"
+        maps+=(-map "$config" "$path")
+    fi
+done
+xorriso -indev "$source_iso" -outdev "$output_iso" -overwrite on \
+    "${maps[@]}" -boot_image any replay -commit
+implantisomd5 --force "$output_iso"

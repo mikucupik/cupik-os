@@ -3,16 +3,13 @@
 import argparse
 from datetime import datetime, timezone
 import json
-import math
 import os
 from pathlib import Path
 import sqlite3
-import struct
 import subprocess
 import sys
-import tempfile
-import wave
 
+from cupik_audio import play_tone
 from cupik_locale import tr
 
 CHANNELS = {"sink": tr("Głośniki / słuchawki"), "source": tr("Mikrofon")}
@@ -141,18 +138,8 @@ def choose(title, rows):
 
 
 def tone():
-    with tempfile.TemporaryDirectory() as tmp:
-        path = Path(tmp) / "proba.wav"
-        with wave.open(str(path), "wb") as file:
-            file.setparams((1, 2, 16000, 0, "NONE", "not compressed"))
-            samples = (
-                int(2200 * math.sin(2 * math.pi * 440 * i / 16000)
-                    * min(1, i / 800, (15999 - i) / 800))
-                for i in range(16000)
-            )
-            file.writeframes(b"".join(struct.pack("<h", x) for x in samples))
-        if run("paplay", str(path)).returncode:
-            raise ValueError(tr("Nie udało się odtworzyć próbki. Sprawdź głośność i wyjście audio."))
+    if not play_tone():
+        raise ValueError(tr("Nie udało się odtworzyć próbki. Sprawdź głośność i wyjście audio."))
 
 
 def confirm(text):

@@ -25,7 +25,7 @@ install -d -- "$cache"
 work=$(mktemp -d /var/tmp/cupik-iso.XXXXXXXX)
 trap 'rm -rf -- "$work"' EXIT
 image=${CUPIK_IMAGE_REF:-localhost/cupik-os:dev}
-version=${CUPIK_VERSION:-0.2.0-dev}
+version=${CUPIK_VERSION:-0.3.0-dev}
 case "$arch" in
     x86_64) default_base=ghcr.io/ublue-os/silverblue-main:44 ;;
     arm64) default_base=quay.io/fedora/fedora-silverblue:44 ;;
@@ -53,6 +53,7 @@ if [[ ${#images[@]} -ne 1 ]]; then
     exit 1
 fi
 artifact="cupik-os-$version-$arch.iso"
-mv -- "${images[0]}" "$output/$artifact"
-(cd -- "$output" && sha256sum -- "$artifact" > "$artifact.sha256")
+"$repo/scripts/brand-iso" "${images[0]}" "$work/$artifact" "$version"
+mv -- "$work/$artifact" "$output/$artifact"
+(cd -- "$output" && sha256sum -- "$artifact" > SHA256SUMS)
 printf '%s\n' "$output/$artifact"

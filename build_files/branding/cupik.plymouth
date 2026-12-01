@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=CUPIK OS
+Description=CUPIK OS boot screen
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/cupik
+ScriptFile=/usr/share/plymouth/themes/cupik/cupik.script
