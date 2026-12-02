@@ -25,8 +25,11 @@ rewizji Titanoboa. Ustawienie dotyczy parametrów rozruchowych ISO live.
 
 | Obraz | Rozmiar |
 | --- | --- |
-| Dotychczasowy instalator 0.3 x86-64 | ok. 4,7 GB |
-| Live 0.4 x86-64 | Wynik pomiaru publikuje zadanie budowy jako liczbę bajtów. |
+| Dotychczasowy instalator 0.3 x86-64 | 5 042 208 768 B (5,04 GB, 4,70 GiB) |
+| Live 0.4 x86-64 | 3 032 815 616 B (3,03 GB, 2,82 GiB) |
+
+Pierwszy obraz live jest mniejszy o 39,85%. To pomiar gotowego ISO z
+[przebiegu 46914459142](https://github.com/mikucupik/cupik-os/actions/runs/46914459142/job/143586345426).
 
 Build sprawdza sumę SHA-256 i oba wpisy El Torito. Zadania QEMU uruchamiają
 obraz w BIOS i OVMF z kluczami Microsoft, z odłączoną siecią i z dyskiem
