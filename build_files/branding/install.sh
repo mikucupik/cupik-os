@@ -41,8 +41,13 @@ fi
 initramfs_built=0
 for module_dir in /usr/lib/modules/*; do
     [[ -e "$module_dir/initramfs.img" ]] || continue
-    DRACUT_NO_XATTR=1 dracut --no-hostonly --kver "${module_dir##*/}" --reproducible \
-        --add "ostree plymouth" --force "$module_dir/initramfs.img"
+    kernel="${module_dir##*/}"
+    gpu_driver=()
+    if modinfo -k "$kernel" virtio_gpu >/dev/null 2>&1; then
+        gpu_driver=(--force-drivers virtio_gpu)
+    fi
+    DRACUT_NO_XATTR=1 dracut --no-hostonly --kver "$kernel" --reproducible \
+        --add "ostree plymouth" "${gpu_driver[@]}" --force "$module_dir/initramfs.img"
     chmod 0600 "$module_dir/initramfs.img"
     initramfs_built=1
     lsinitrd "$module_dir/initramfs.img" | grep 'themes/cupik/cupik.plymouth' >/dev/null

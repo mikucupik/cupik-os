@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -62,10 +63,15 @@ def capture(monitor, frame, output, pattern, seconds, *, center=False):
                 ocr_frame = frame.with_name("ocr.png")
                 image.crop((width // 8, height // 8, width * 7 // 8, height * 7 // 8)).resize(
                     (width * 3 // 2, height * 3 // 2)).save(ocr_frame)
-        text = subprocess.run(
-            ["tesseract", str(ocr_frame), "stdout", "--psm", "6" if center else "11"],
-            capture_output=True, text=True, timeout=15, check=True,
-        ).stdout
+        try:
+            text = subprocess.run(
+                ["tesseract", str(ocr_frame), "stdout", "--psm", "6" if center else "11"],
+                capture_output=True, text=True, timeout=15, check=True,
+                env={**os.environ, "OMP_THREAD_LIMIT": "1"},
+            ).stdout
+        except subprocess.TimeoutExpired:
+            time.sleep(2)
+            continue
         if re.search(pattern, text, re.I):
             with Image.open(frame) as image:
                 image.save(output)
@@ -136,6 +142,20 @@ home=$(getent passwd cupikqa | cut -d: -f6)
 install -d -o cupikqa -g cupikqa "$home/.config"
 printf 'yes\n' > "$home/.config/gnome-initial-setup-done"
 chown cupikqa:cupikqa "$home/.config/gnome-initial-setup-done"
+cat > /etc/systemd/system/cupik-qa-boot-report.service <<'UNIT'
+[Unit]
+After=multi-user.target
+[Service]
+Type=oneshot
+StandardOutput=tty
+StandardError=inherit
+TTYPath=/dev/ttyS0
+ExecStart=/usr/bin/cat /proc/cmdline
+ExecStart=-/usr/bin/journalctl --no-pager -b -u plymouth-start.service -u greenboot-healthcheck.service
+[Install]
+WantedBy=graphical.target
+UNIT
+systemctl enable cupik-qa-boot-report.service
 %end
 """)
     for item in ("vmlinuz", "initrd.img"):
@@ -165,7 +185,7 @@ chown cupikqa:cupikqa "$home/.config/gnome-initial-setup-done"
 
 def installed_screens(work, output, drive, frame):
     with boot(work, output / "installed.log", *drive, "-boot", "order=c",
-              "-nic", "user,model=virtio-net-pci", "-serial", "none") as (_, monitor):
+              "-nic", "user,model=virtio-net-pci", "-serial", "stdio") as (_, monitor):
         # Record early frames for visual identification of Plymouth. Frames before
         # and after it are intentionally not labelled as the splash screen.
         boot_frames = output / "boot-frames"
