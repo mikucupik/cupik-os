@@ -241,37 +241,13 @@ jobs:
           if-no-files-found: error
 
   live-qa:
-    name: CUPIK Live in QEMU (${{ matrix.firmware }})
     needs: live
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        firmware: [uefi-secure, bios]
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - name: Prepare QEMU
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y qemu-system-x86 qemu-utils ovmf tesseract-ocr python3-pil
-      - uses: actions/download-artifact@v6
-        with:
-          name: cupik-os-${{ env.CUPIK_VERSION }}-live-x86_64
-          path: iso
-      - name: Check ISO and capture screens in the virtual machine
-        env:
-          FIRMWARE: ${{ matrix.firmware }}
-        run: |
-          (cd iso && sha256sum --strict --check SHA256SUMS)
-          sudo /usr/bin/python3 scripts/capture-live-iso.py iso/*.iso "$FIRMWARE" "qemu-$FIRMWARE"
-      - uses: actions/upload-artifact@v6
-        if: always()
-        with:
-          name: cupik-live-qemu-${{ matrix.firmware }}
-          path: qemu-${{ matrix.firmware }}/
+    uses: ./.github/workflows/live-qa.yml
+    permissions:
+      actions: read
+      contents: read
+    with:
+      build_run: ${{ format('{0}', github.run_id) }}
 
   live-r2:
     name: Publish tested Live ISO to Cloudflare R2

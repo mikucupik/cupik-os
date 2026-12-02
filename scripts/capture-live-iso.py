@@ -51,6 +51,15 @@ def boot(iso, work, mode, log):
             vm.wait(timeout=15)
 
 
+def launch(monitor, command):
+    capture_iso.send(monitor, "alt-f2")
+    time.sleep(2)
+    keys = {" ": "spc", "-": "minus", "'": "apostrophe", "|": "shift-backslash"}
+    for character in command:
+        capture_iso.send(monitor, keys.get(character, character))
+    capture_iso.send(monitor, "ret")
+
+
 def capture_desktop(monitor, frame, output):
     time.sleep(3)
     monitor.run("screendump", filename=str(frame))
@@ -65,7 +74,6 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     take = capture_iso.capture
     send = capture_iso.send
-    enter = capture_iso.enter
     with tempfile.TemporaryDirectory(prefix="cupik-live-qa-") as directory:
         work = Path(directory)
         frame = work / "frame.ppm"
@@ -74,28 +82,26 @@ def main():
             send(monitor, "home")
             send(monitor, "down")  # English
             send(monitor, "ret")
-            take(monitor, frame, output / "03-trial-notice.png", r"This is a trial session|Windows drive", 600)
+            take(monitor, frame, output / "03-trial-notice.png",
+                 r"trial\s+session|Windows\s+drive|nothing\s+you\s+do", 360, center=True)
             send(monitor, "ret")
+            time.sleep(1)
+            send(monitor, "esc")
             capture_desktop(monitor, frame, output / "02-desktop.png")
             if mode == "uefi-secure":
-                send(monitor, "alt-f2")
-                time.sleep(2)
-                enter(monitor, "ptyxis --hold -- mokutil --sb-state")
-                take(monitor, frame, output / "06-secure-boot.png", r"SecureBoot enabled", 60)
-                send(monitor, "alt-f4")
-            send(monitor, "alt-f2")
-            time.sleep(2)
-            enter(monitor, "cupik-live-ui install")
+                launch(monitor, "sh -c 'mokutil --sb-state | zenity --text-info'")
+                take(monitor, frame, output / "06-secure-boot.png", r"SecureBoot\s+enabled", 70, center=True)
+                send(monitor, "esc")
+            launch(monitor, "cupik-live-ui install")
             take(monitor, frame, output / "04-installer-launcher.png",
-                 r"signing key is missing|signed CUPIK OS image|choose a drive", 100)
+                 r"signing\s+key\s+is\s+missing|separate\s+installer|choose\s+a\s+drive",
+                 80, center=True)
             send(monitor, "esc")
-            send(monitor, "alt-f2")
-            time.sleep(2)
             # Open upstream Anaconda as a UI test. The guest has no network
             # and its only disk is a disposable snapshot. Never start a write.
-            enter(monitor, "liveinst")
+            launch(monitor, "liveinst")
             take(monitor, frame, output / "05-anaconda.png",
-                 r"welcome to|installation summary|installation destination|what language", 480)
+                 r"welcome to|installation summary|installation destination|what language", 180, center=True)
     (output / "last-frame.png").unlink(missing_ok=True)
 
 
