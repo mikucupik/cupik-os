@@ -173,7 +173,7 @@ systemctl enable cupik-qa-boot-report.service
             with boot(work, output / "install.log", "-cdrom", str(iso), *drive,
                       "-nic", "user,model=virtio-net-pci", "-kernel", str(work / "vmlinuz"),
                       "-initrd", str(work / "initrd.img"), "-serial", "stdio", "-append",
-                      f"console=ttyS0 inst.stage2=hd:LABEL=CUPIK-OS-DEV inst.ks=http://10.0.2.2:{port}/qa.ks ip=dhcp rd.neednet=1") as (vm, _):
+                      f"inst.stage2=hd:LABEL=CUPIK-OS-DEV inst.ks=http://10.0.2.2:{port}/qa.ks ip=dhcp rd.neednet=1") as (vm, _):
                 if vm.wait(timeout=1000):
                     raise RuntimeError("The test installation did not shut down cleanly")
         finally:
