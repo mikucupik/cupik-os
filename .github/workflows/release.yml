@@ -113,7 +113,7 @@ jobs:
           R2_BUCKET: ${{ vars.R2_BUCKET }}
         run: |
           : "${AWS_ACCESS_KEY_ID:?}" "${AWS_SECRET_ACCESS_KEY:?}" "${R2_ENDPOINT:?}" "${R2_BUCKET:?}"
-          [[ "$R2_ENDPOINT" =~ ^https://[a-f0-9]+\.r2\.cloudflarestorage\.com$ ]]
+          [[ "$R2_ENDPOINT" =~ ^https://[a-f0-9]{32}(\.(eu|us|fedramp))?\.r2\.cloudflarestorage\.com$ ]]
           iso="cupik-os-$CUPIK_VERSION-x86_64.iso"
           sha256sum --strict --check SHA256SUMS
           s3="s3://$R2_BUCKET"
