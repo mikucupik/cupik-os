@@ -157,9 +157,6 @@ WantedBy=graphical.target
 UNIT
 systemctl enable cupik-qa-boot-report.service
 %end
-%post --nochroot --erroronfail
-printf 'CUPIK QA installation complete\\n' > /dev/ttyS0
-%end
 """)
     for item in ("vmlinuz", "initrd.img"):
         subprocess.run(["xorriso", "-osirrox", "on", "-indev", str(iso),
@@ -176,12 +173,12 @@ printf 'CUPIK QA installation complete\\n' > /dev/ttyS0
             with boot(work, output / "install.log", "-cdrom", str(iso), *drive,
                       "-nic", "user,model=virtio-net-pci", "-kernel", str(work / "vmlinuz"),
                       "-initrd", str(work / "initrd.img"), "-serial", "stdio", "-append",
-                      f"inst.stage2=hd:LABEL=CUPIK-OS-DEV inst.ks=http://10.0.2.2:{port}/qa.ks ip=dhcp rd.neednet=1 inst.cmdline") as (vm, _):
+                      f"inst.stage2=hd:LABEL=CUPIK-OS-DEV inst.ks=http://10.0.2.2:{port}/qa.ks ip=dhcp rd.neednet=1") as (vm, _):
                 if vm.wait(timeout=1000):
                     raise RuntimeError("The test installation did not shut down cleanly")
         finally:
             server.shutdown()
-    if "CUPIK QA installation complete" not in (output / "install.log").read_text(errors="replace"):
+    if "Install finished" not in (output / "install.log").read_text(errors="replace"):
         raise RuntimeError("Anaconda did not confirm the test installation")
     return drive
 
