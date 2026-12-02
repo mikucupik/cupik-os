@@ -41,6 +41,7 @@ def boot(iso, work, mode, log):
             "-cpu", "host" if kvm else "max", "-smp", "2", "-m", "4608",
             "-vga", "virtio", "-display", "none", "-serial", "none", "-nic", "none",
             "-qmp", f"unix:{qmp},server=on,wait=off", *firmware,
+            "-device", "qemu-xhci", "-device", "usb-tablet",
             "-boot", "order=d,menu=off", "-cdrom", str(iso),
             "-drive", f"file={disk},format=qcow2,if=virtio,snapshot=on",
         ], stdout=stream, stderr=subprocess.STDOUT)
@@ -58,6 +59,16 @@ def launch(monitor, command):
     for character in command:
         capture_iso.send(monitor, keys.get(character, character))
     capture_iso.send(monitor, "ret")
+
+
+def click(monitor, vertical):
+    monitor.run("input-send-event", events=[
+        {"type": "abs", "data": {"axis": "x", "value": 16384}},
+        {"type": "abs", "data": {"axis": "y", "value": round(32767 * vertical)}},
+        {"type": "btn", "data": {"button": "left", "down": True}},
+        {"type": "btn", "data": {"button": "left", "down": False}},
+    ])
+    time.sleep(1)
 
 
 def capture_desktop(monitor, frame, output):
@@ -84,19 +95,18 @@ def main():
             send(monitor, "ret")
             take(monitor, frame, output / "03-trial-notice.png",
                  r"trial\s+session|Windows\s+drive|nothing\s+you\s+do", 360, center=True)
-            send(monitor, "ret")
-            time.sleep(1)
+            click(monitor, 0.55)
             send(monitor, "esc")
             capture_desktop(monitor, frame, output / "02-desktop.png")
             if mode == "uefi-secure":
                 launch(monitor, "sh -c 'mokutil --sb-state | zenity --text-info'")
                 take(monitor, frame, output / "06-secure-boot.png", r"SecureBoot\s+enabled", 70, center=True)
-                send(monitor, "esc")
+                send(monitor, "alt-f4")
             launch(monitor, "cupik-live-ui install")
             take(monitor, frame, output / "04-installer-launcher.png",
                  r"signing\s+key\s+is\s+missing|separate\s+installer|choose\s+a\s+drive",
                  80, center=True)
-            send(monitor, "esc")
+            send(monitor, "alt-f4")
             # Open upstream Anaconda as a UI test. The guest has no network
             # and its only disk is a disposable snapshot. Never start a write.
             launch(monitor, "liveinst")

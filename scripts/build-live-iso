@@ -17,7 +17,7 @@ changes = (
     ('quay.io/fedora/fedora:latest', 'quay.io/fedora/fedora:44'),
     ('{{ PODMAN }} pull {{ image }} # Pull newer image', '{{ PODMAN }} image exists {{ image }}'),
     ('mksquashfs $0 $1/squashfs.img -all-root -noappend',
-     'mksquashfs $0 $1/squashfs.img -noappend -comp xz -processors 2'),
+     'mksquashfs $0 $1/squashfs.img -noappend -comp xz'),
     ('-V titanoboa_boot', '-V CUPIK-LIVE'),
     ('dosfstools {{ if arch', 'dosfstools mtools grub2-pc-modules {{ if arch'),
     ('--add "dmsquash-live dmsquash-live-autooverlay"', '--add "dmsquash-live dmsquash-live-autooverlay plymouth" --force-drivers virtio_gpu'),

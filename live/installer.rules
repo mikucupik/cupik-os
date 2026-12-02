@@ -3,7 +3,8 @@ polkit.addRule(function(action, subject) {
         return;
     if (action.id === "org.freedesktop.udisks2.filesystem-mount-system")
         return polkit.Result.NO;
-    if (action.id === "org.freedesktop.policykit.exec" &&
+    if ((action.id === "org.fedoraproject.pkexec.liveinst" ||
+         action.id === "org.freedesktop.policykit.exec") &&
         (action.lookup("program") === "/usr/bin/liveinst" ||
          action.lookup("program") === "/usr/sbin/liveinst"))
         return polkit.Result.YES;
