@@ -20,7 +20,7 @@ changes = (
      'mksquashfs $0 $1/squashfs.img -noappend -comp xz -processors 2'),
     ('-V titanoboa_boot', '-V CUPIK-LIVE'),
     ('dosfstools {{ if arch', 'dosfstools mtools grub2-pc-modules {{ if arch'),
-    ('--add "dmsquash-live dmsquash-live-autooverlay"', '--add "dmsquash-live plymouth"'),
+    ('--add "dmsquash-live dmsquash-live-autooverlay"', '--add "dmsquash-live dmsquash-live-autooverlay plymouth"'),
     ('    cp -avf $ISOROOT/EFI/BOOT/shim.efi "$ISOROOT/EFI/BOOT/BOOT${ARCH_32}.efi"\n', ''),
 )
 for previous, updated in changes:
@@ -36,7 +36,7 @@ build() { sudo env PATH="$PATH" CI=1 "$runner_just" "$@"; }
 build init-work
 build rootfs localhost/cupik-live:ci
 build initramfs
-build rootfs-clean-sysroot
+sudo rm -rf work/rootfs/sysroot work/rootfs/ostree
 build rootfs-selinux-fix localhost/cupik-live:ci
 build squash squashfs
 build iso-organize NONE

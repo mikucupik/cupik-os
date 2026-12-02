@@ -4,7 +4,7 @@ set -euo pipefail
 src=$(dirname -- "${BASH_SOURCE[0]}")
 [[ "$INSTALL_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
 [[ "$CUPIK_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-dev)?$ ]]
-dnf -y install --setopt=install_weak_deps=False anaconda-live anaconda-gui \
+dnf -y install --setopt=install_weak_deps=False anaconda-live anaconda-gui gnome-shell-extension-dash-to-panel mokutil \
     glibc-langpack-pl glibc-langpack-en glibc-langpack-fi \
     langpacks-pl langpacks-en langpacks-fi libblockdev-btrfs libblockdev-lvm libblockdev-dm
 dnf clean all
@@ -26,6 +26,7 @@ InitialSetupEnable=False
 GDM
 cat > /usr/share/glib-2.0/schemas/zz-cupik-live.gschema.override <<'GNOME'
 [org.gnome.shell]
+enabled-extensions=['dash-to-panel@jderose9.github.com']
 welcome-dialog-last-shown-version='4294967295'
 favorite-apps=['org.cupik.LiveInstall.desktop','org.cupik.Support.desktop','org.cupik.UpdateCheck.desktop','org.gnome.Nautilus.desktop']
 [org.gnome.desktop.media-handling]

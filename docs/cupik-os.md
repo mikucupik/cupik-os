@@ -10,6 +10,55 @@ widoczne w każdym przypadku. Ocena pewności regresji wymaga dwóch
 udokumentowanych uruchomień. Nie uruchamia
 napraw ani aktualizacji. Pomiary są lokalne i nie wymagają roota.
 
+## Wypróbuj CUPIK OS z pendrive’a
+
+Wybierz `cupik-os-0.4.0-dev-live-x86_64.iso` dla zwykłego laptopa
+z procesorem Intel lub AMD. W GitHub Actions pobierz artefakt z ostatniego
+udanego przebiegu i rozpakuj ZIP. Jeśli magazyn wydania jest skonfigurowany,
+strona CUPIK udostępnia bezpośrednio pliki ISO i `SHA256SUMS`.
+
+1. Sprawdź ISO obok pliku `SHA256SUMS` przez `sha256sum -c SHA256SUMS`
+   na Linuksie lub `shasum -a 256 -c SHA256SUMS` na Macu.
+2. Przygotuj pendrive o pojemności co najmniej 8 GB. Zapis usuwa z niego dane.
+   - **Fedora Media Writer**. Wybierz **Custom Image**, wskaż ISO i pendrive.
+   - **Rufus w Windows**. Wybierz pendrive i ISO, kliknij **Start** i wybierz **DD Image mode**, jeśli pojawi się pytanie o tryb zapisu.
+   - **Terminal na macOS**. Przejdź do katalogu z ISO. Użyj `diskutil list external physical`, by ustalić numer pendrive’a. W poniższych poleceniach zastąp `N` tym numerem. Zapisuj tylko na całym pendrivie `diskN`.
+3. Uruchom komputer z USB w menu rozruchowym i wybierz **CUPIK OS — Wypróbuj bez instalacji (Polski)** lub wersję angielską albo fińską. Po zamknięciu komunikatu próbnego zobaczysz pulpit gościa. Instalator jest w panelu aplikacji.
+
+```sh
+diskutil unmountDisk /dev/diskN &&
+  sudo dd if=cupik-os-0.4.0-dev-live-x86_64.iso of=/dev/rdiskN bs=4m &&
+  sync &&
+  diskutil eject /dev/diskN
+```
+
+Sesja próbna działa z USB, a zmiany znikają po wyłączeniu. Montowanie
+przez pulpit jest wyłączone. Aby rozpocząć instalację, kliknij **Zainstaluj
+CUPIK OS**. Ten tryb wymaga internetu i zweryfikowanego podpisu obrazu.
+Obraz `cupik-os-0.4.0-dev-x86_64.iso` zachowuje instalator z ładunkiem offline.
+
+## Try CUPIK OS from USB
+
+Use `cupik-os-0.4.0-dev-live-x86_64.iso` on an Intel or AMD PC. Download
+and extract the GitHub Actions artifact, or use the direct release files
+when storage is configured. Verify the ISO with `sha256sum -c SHA256SUMS`
+on Linux or `shasum -a 256 -c SHA256SUMS` on macOS.
+
+1. Choose a USB drive of at least 8 GB. Writing the image erases the drive.
+2. Select **Custom Image** in Fedora Media Writer, or use **DD Image mode**
+   in Rufus when prompted. On macOS, use `diskutil list external physical`
+   to identify the USB drive, then use the Terminal commands above with
+   its disk number in place of `N`.
+3. Boot the PC from USB and choose **CUPIK OS — Try without installing
+   (English)**. The menu also offers Polish and Finnish. Dismiss the trial
+   notice to use the guest desktop, or open **Install CUPIK OS** in the
+   application panel to start the online installation.
+
+The live desktop works offline and discards changes on shutdown. Desktop
+automount is disabled. Online installation requires a verified CUPIK
+image signature. The separate `cupik-os-0.4.0-dev-x86_64.iso` retains
+the offline installer payload.
+
 ## Budowanie
 
 W Linuksie z Podmanem zbuduj obraz z katalogu głównego projektu.
@@ -22,7 +71,7 @@ podman run --rm --entrypoint /usr/bin/cupik-reliabilityd localhost/cupik-os:dev 
 Etap budowania sam instaluje kompilator w kontenerze, uruchamia testy Rust
 i sprawdza obraz przez `bootc container lint`. Kompilator nie trafia do
 obrazu końcowego. Workflow GitHub Actions buduje ten sam obraz i sprawdza
-zapis oraz odczyt raportów na Linuksie. Workflow nie publikuje obrazu.
+zapis oraz odczyt raportów na Linuksie. Z gałęzi main publikuje OCI do GHCR.
 
 ## Weryfikacja w maszynie wirtualnej
 
@@ -74,7 +123,7 @@ zapewnia m.in. VLC z Flathub przez instalator podstawowych aplikacji.
 
 Po wypchnięciu `main` workflow publikuje obie architektury do GHCR
 i buduje ISO x86-64 z przetestowanego digestu OCI. W **Actions → CUPIK OS
-builds → Artifacts** znajduje się archiwum `cupik-os-0.3.0-dev-x86_64`
+builds → Artifacts** znajduje się archiwum `cupik-os-0.4.0-dev-x86_64`
 z obrazem `.iso` i plikiem `SHA256SUMS`. ISO zawiera graficzny instalator
 Anaconda bez automatycznego wyboru ani czyszczenia dysku.
 
@@ -89,7 +138,7 @@ ani uruchamiania programów Windows na ARM64.
 ## Kolejne wydanie i różne komputery
 
 Wersję obrazu określa `CUPIK_VERSION`. ISO z CI wskazuje na
-`ghcr.io/mikucupik/cupik-os:0.3.0-dev`. Pipeline budowy publikuje
+`ghcr.io/mikucupik/cupik-os:0.4.0-dev`. Pipeline budowy publikuje
 kandydata wskazującego na konkretny commit. Podpis, promocję tagu
 i publikację na serwer plików opisuje [procedura wydania](release.md).
 

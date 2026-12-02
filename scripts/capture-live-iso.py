@@ -77,6 +77,12 @@ def main():
             take(monitor, frame, output / "03-trial-notice.png", r"This is a trial session|Windows drive", 600)
             send(monitor, "ret")
             capture_desktop(monitor, frame, output / "02-desktop.png")
+            if mode == "uefi-secure":
+                send(monitor, "alt-f2")
+                time.sleep(2)
+                enter(monitor, "ptyxis --hold -- mokutil --sb-state")
+                take(monitor, frame, output / "06-secure-boot.png", r"SecureBoot enabled", 60)
+                send(monitor, "alt-f4")
             send(monitor, "alt-f2")
             time.sleep(2)
             enter(monitor, "cupik-live-ui install")

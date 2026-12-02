@@ -1,4 +1,44 @@
-# CUPIK 0.3.0-dev
+# CUPIK 0.4.0-dev
+
+## Obraz live dla Intel/AMD
+
+[Jak nagrać ISO i uruchomić tryb próbny (PL/EN)](cupik-os.md#wypróbuj-cupik-os-z-pendrivea).
+Instrukcja obejmuje Fedora Media Writer, Rufus w trybie DD i polecenia
+`dd` dla macOS.
+
+Budujemy według podejścia Bluefin z rewizją Titanoboa
+[`840217d97bd0bc9a52466508c54d8dda5c5ba2fd`](https://github.com/ublue-os/titanoboa/tree/840217d97bd0bc9a52466508c54d8dda5c5ba2fd).
+Używamy jej receptur do eksportu pulpitu, initramfs live i hybrydowego ISO
+dla BIOS/UEFI. Repozytorium CUPIK przechowuje konfigurację GRUB i zmiany w
+recepturze. Uruchamiamy konkretne receptury zamiast kompozytowej akcji,
+ponieważ domyślna sekwencja osadza dodatkową kopię OCI. Titanoboa wybrano
+ze względu na dostępny przepływ Bluefin, który uruchamia pełny pulpit
+i pozwala przekazać Anacondzie odrębne źródło instalacji.
+
+`Containerfile.live` rozszerza przetestowany obraz AMD64 tylko w czasie
+budowy ISO. Skompresowany XZ system próbny nie zawiera dodatkowej kopii OCI.
+Instalator pobiera ten sam digest AMD64 z GHCR w trybie weryfikacji podpisu,
+a zainstalowany system śledzi podpisany kanał wersji. Brak klucza publicznego
+blokuje instalację z sesji live. Secure Boot używa Fedora shim i GRUB.
+SELinux w sesji próbnej działa w trybie permissive zgodnie z wymaganiami tej
+rewizji Titanoboa. Ustawienie dotyczy parametrów rozruchowych ISO live.
+
+| Obraz | Rozmiar |
+| --- | --- |
+| Dotychczasowy instalator 0.3 x86-64 | ok. 4,7 GB |
+| Live 0.4 x86-64 | Wynik pomiaru publikuje zadanie budowy jako liczbę bajtów. |
+
+Build sprawdza sumę SHA-256 i oba wpisy El Torito. Zadania QEMU uruchamiają
+obraz w BIOS i OVMF z kluczami Microsoft, z odłączoną siecią i z dyskiem
+testowym w trybie snapshot. Artefakty `cupik-live-qemu-*` zawierają zrzuty
+z maszyny wirtualnej. Otwarcie Anacondy w tym teście nie wykonuje instalacji.
+Wyniki sprzętu fizycznego są odrębne.
+
+Po zielonym buildzie na `main` i udanych próbach QEMU zadanie **Publish
+tested Live ISO to Cloudflare R2** używa ustawień opisanych niżej i wysyła
+`live/cupik-os-0.4.0-dev-live-x86_64.iso` oraz `live/SHA256SUMS`.
+Pod publiczną domeną bucketa ścieżki zaczynają się od `/live/`.
+Instalacyjne ISO bez sesji próbnej zachowuje oddzielne pliki i publikację.
 
 ## Kanał podpisany
 
@@ -68,7 +108,7 @@ bootc. Istniejące reguły konkretnych rejestrów pozostają w pliku.
    zmienne `R2_ENDPOINT` i `R2_BUCKET` oraz sekrety
    `R2_ACCESS_KEY_ID` i `R2_SECRET_ACCESS_KEY`.
 4. Po udanych testach uruchom workflow wydania z `promote=true` i
-   `upload_r2=true`. Eksport to `cupik-os-0.3.0-dev-x86_64.iso` oraz
+   `upload_r2=true`. Eksport to `cupik-os-0.4.0-dev-x86_64.iso` oraz
    `SHA256SUMS`, publikowany po udanym przesłaniu ISO.
 5. Sprawdź adresy wskazywane przez stronę projektu i pobierz oba pliki.
    Wynik `sha256sum -c SHA256SUMS` powinien potwierdzić całe ISO.

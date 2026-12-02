@@ -2,6 +2,22 @@
 
 Prototype of `cupik-reliabilityd` — an offline-first, read-only Linux hardware inventory and baseline recorder.
 
+
+## CUPIK OS 0.4.0-dev
+
+**PL.** Obraz `cupik-os-0.4.0-dev-live-x86_64.iso` jest przeznaczony
+dla laptopów Intel i AMD. Nagraj go przez Fedora Media Writer
+(**Custom Image**), Rufus (**DD Image mode**) lub `dd` na Macu. Uruchom
+laptop z USB i wybierz **Wypróbuj bez instalacji (Polski)**. Zapis usuwa
+dane z pendrive’a. Instrukcja zawiera polecenia macOS i weryfikację ISO.
+[Instrukcja po polsku](docs/cupik-os.md#wypróbuj-cupik-os-z-pendrivea)
+
+**EN.** Use `cupik-os-0.4.0-dev-live-x86_64.iso` for Intel and AMD PCs.
+Write it with Fedora Media Writer (**Custom Image**), Rufus
+(**DD Image mode**), or `dd` on macOS. Boot from USB and choose **Try
+without installing (English)**. Writing the image erases the USB drive.
+[English instructions](docs/cupik-os.md#try-cupik-os-from-usb)
+
 ## Development scope
 
 - Reads basic host, CPU, memory, block-device, PCI and USB information from Linux pseudo-filesystems.
