@@ -33,6 +33,8 @@ favorite-apps=['org.cupik.LiveInstall.desktop','org.cupik.Support.desktop','org.
 automount=false
 automount-open=false
 autorun-never=true
+[org.gnome.desktop.privacy]
+report-technical-problems=false
 [org.gnome.desktop.session]
 idle-delay=uint32 0
 [org.gnome.settings-daemon.plugins.power]
@@ -57,6 +59,16 @@ systemctl mask rpm-ostree-countme.service rpm-ostreed-automatic.timer \
 systemctl --global mask cupik-boot-health.timer cupik-audio-observe.timer \
     ublue-user-setup.service podman-auto-update.timer
 rm -f /etc/xdg/autostart/org.gnome.Software.desktop
+python3 - <<'FIREFOX'
+import json
+from pathlib import Path
+
+path = Path("/etc/firefox/policies/policies.json")
+path.parent.mkdir(parents=True, exist_ok=True)
+data = json.loads(path.read_text()) if path.exists() else {}
+data.setdefault("policies", {})["DisableTelemetry"] = True
+path.write_text(json.dumps(data, indent=2) + "\n")
+FIREFOX
 sed -i -E 's/^[[:space:]]*countme[[:space:]]*=.*/countme=0/' /etc/yum.repos.d/*.repo
 for tool in update-check support; do
     cat > "/usr/bin/cupik-$tool" <<'TOOL'

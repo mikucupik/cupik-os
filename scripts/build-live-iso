@@ -20,7 +20,7 @@ changes = (
      'mksquashfs $0 $1/squashfs.img -noappend -comp xz -processors 2'),
     ('-V titanoboa_boot', '-V CUPIK-LIVE'),
     ('dosfstools {{ if arch', 'dosfstools mtools grub2-pc-modules {{ if arch'),
-    ('--add "dmsquash-live dmsquash-live-autooverlay"', '--add "dmsquash-live dmsquash-live-autooverlay plymouth"'),
+    ('--add "dmsquash-live dmsquash-live-autooverlay"', '--add "dmsquash-live dmsquash-live-autooverlay plymouth" --force-drivers virtio_gpu'),
     ('    cp -avf $ISOROOT/EFI/BOOT/shim.efi "$ISOROOT/EFI/BOOT/BOOT${ARCH_32}.efi"\n', ''),
 )
 for previous, updated in changes:
