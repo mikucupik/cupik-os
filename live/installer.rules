@@ -1,7 +1,7 @@
 polkit.addRule(function(action, subject) {
     if (subject.user !== "cupik-live" || !subject.local || !subject.active)
         return;
-    if (action.id.indexOf("org.freedesktop.udisks2.") === 0)
+    if (action.id === "org.freedesktop.udisks2.filesystem-mount-system")
         return polkit.Result.NO;
     if (action.id === "org.freedesktop.policykit.exec" &&
         (action.lookup("program") === "/usr/bin/liveinst" ||

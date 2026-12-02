@@ -3,4 +3,5 @@ FROM ${SYSTEM_IMAGE}
 ARG INSTALL_DIGEST
 ARG CUPIK_VERSION
 COPY live/ /tmp/cupik-live/
+COPY build_files/branding/anaconda.css /tmp/cupik-live/anaconda.css
 RUN bash /tmp/cupik-live/configure.sh && rm -rf /tmp/cupik-live

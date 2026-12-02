@@ -42,7 +42,19 @@ sleep-inactive-ac-type='nothing'
 sleep-inactive-battery-type='nothing'
 GNOME
 glib-compile-schemas /usr/share/glib-2.0/schemas
-printf '%s\n' 'SUBSYSTEM=="block", ENV{UDISKS_IGNORE}="1"' > /etc/udev/rules.d/99-cupik-live-storage.rules
+# The first-run banner would describe a package upgrade on every live boot.
+panel_metadata=/usr/share/gnome-shell/extensions/dash-to-panel@jderose9.github.com/metadata.json
+panel_version=$(python3 -c 'import json, sys; print(int(json.load(open(sys.argv[1]))["version"]))' "$panel_metadata")
+install -d /etc/dconf/profile /etc/dconf/db/local.d
+if [[ ! -e /etc/dconf/profile/user ]]; then
+    printf '%s\n' user-db:user system-db:local > /etc/dconf/profile/user
+elif ! grep -Fxq system-db:local /etc/dconf/profile/user; then
+    printf '\nsystem-db:local\n' >> /etc/dconf/profile/user
+fi
+printf '[org/gnome/shell/extensions/dash-to-panel]\nextension-version=%s\nhide-overview-on-startup=true\n' \
+    "$panel_version" > /etc/dconf/db/local.d/90-cupik-live-panel
+dconf update
+printf '%s\n' 'SUBSYSTEM=="block", ENV{ID_BUS}!="usb", ENV{UDISKS_IGNORE}="1"' > /etc/udev/rules.d/99-cupik-live-storage.rules
 install -m 0644 "$src/installer.rules" /etc/polkit-1/rules.d/49-cupik-live-installer.rules
 install -m 0644 "$src/org.cupik.LiveInstall.desktop" /usr/share/applications/
 install -m 0644 "$src/cupik-live-notice.desktop" /etc/xdg/autostart/
