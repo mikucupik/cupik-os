@@ -1,6 +1,7 @@
 [Unit]
 Description=Run the CUPIK audio check after the desktop is ready
 PartOf=graphical-session.target
+ConditionUser=!gdm
 
 [Timer]
 OnActiveSec=20s
