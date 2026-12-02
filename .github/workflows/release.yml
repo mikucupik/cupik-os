@@ -28,7 +28,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  CUPIK_VERSION: 0.3.0-dev
+  CUPIK_VERSION: 0.4.0-dev
   IMAGE: ghcr.io/mikucupik/cupik-os
 
 jobs:

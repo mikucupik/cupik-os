@@ -11,7 +11,7 @@ FROM scratch AS ctx
 COPY build_files/ /
 
 FROM ${BASE_IMAGE}
-ARG CUPIK_VERSION=0.3.0-dev
+ARG CUPIK_VERSION=0.4.0-dev
 LABEL org.opencontainers.image.version="$CUPIK_VERSION" \
       org.opencontainers.image.title="CUPIK OS" \
       org.opencontainers.image.description="Fedora Atomic desktop with local update diagnostics"

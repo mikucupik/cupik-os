@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=CUPIK OS Live
+Exec=/usr/bin/cupik-live-ui notice
+OnlyShowIn=GNOME;
+NoDisplay=true

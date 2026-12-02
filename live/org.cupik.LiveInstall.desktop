@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Install CUPIK OS
+Name[pl]=Zainstaluj CUPIK OS
+Name[fi]=Asenna CUPIK OS
+Exec=/usr/bin/cupik-live-ui install
+Icon=cupik
+Terminal=false
+Categories=System;

@@ -1,0 +1,47 @@
+#!/usr/bin/bash
+set -euo pipefail
+
+# GDM starts the user bus before it displays the shell. Use the boot language
+# even if the desktop has not yet finished propagating LANG to the user bus.
+language=${LANG:-en}
+if [[ -r /etc/locale.conf ]]; then
+    language=$(sed -n 's/^LANG=//p' /etc/locale.conf)
+fi
+case "$language" in
+    pl*)
+        title='CUPIK OS — wersja próbna'
+        notice='To wersja próbna. Nic, co tu zrobisz, nie zostanie zapisane. Twój dysk z Windowsem nie jest zmieniany.'
+        installer='Zainstaluj CUPIK OS'
+        unavailable='Instalacja z tego obrazu próbnego jest niedostępna. Brakuje klucza podpisu CUPIK. Możesz nadal wypróbować pulpit lub skorzystać z osobnego ISO instalacyjnego.'
+        installed='To narzędzie działa po zainstalowaniu CUPIK OS.'
+        network='Instalator pobierze podpisany obraz CUPIK OS z internetu. Dysk wybierzesz w następnym oknie.'
+        ;;
+    fi*)
+        title='CUPIK OS — kokeiluversio'
+        notice='Tämä on kokeiluversio. Tässä istunnossa tekemiäsi muutoksia ei tallenneta. Windows-levyäsi ei muuteta.'
+        installer='Asenna CUPIK OS'
+        unavailable='Asennus tältä kokeilumedialta ei ole käytettävissä. CUPIKin allekirjoitusavain puuttuu. Voit jatkaa kokeilua tai käyttää erillistä asennuslevykuvaa.'
+        installed='Tämä työkalu toimii CUPIK OS:n asennuksen jälkeen.'
+        network='Asennusohjelma lataa allekirjoitetun CUPIK OS -levykuvan internetistä. Valitset levyn seuraavassa ikkunassa.'
+        ;;
+    *)
+        title='CUPIK OS — trial session'
+        notice='This is a trial session. Nothing you do here will be saved. Your Windows drive is unchanged.'
+        installer='Install CUPIK OS'
+        unavailable='Installation from this trial image is unavailable. The CUPIK signing key is missing. You can continue trying the desktop or use the separate installer ISO.'
+        installed='This tool is available after installing CUPIK OS.'
+        network='The installer downloads the signed CUPIK OS image from the internet. You will choose a drive in the next window.'
+        ;;
+esac
+export LANG="$language"
+case "${1:-}" in
+    notice) exec zenity --info --no-markup --title="$title" --text="$notice" --width=480 ;;
+    installed-only) exec zenity --info --no-markup --title='CUPIK OS' --text="$installed" --width=440 ;;
+    install)
+        if [[ ! -s /usr/share/cupik/trust/cosign.pub ]]; then
+            exec zenity --info --no-markup --title="$installer" --text="$unavailable" --width=480
+        fi
+        zenity --question --no-markup --title="$installer" --text="$network" --width=480 || exit 0
+        exec liveinst
+        ;;
+esac

@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+checkout=$(realpath "$1")
+output=$(realpath -m "$2")
+cd "$checkout"
+test "$(git rev-parse HEAD)" = 840217d97bd0bc9a52466508c54d8dda5c5ba2fd
+# The pinned Bluefin builder has both El Torito entries. Adapt the upstream
+# recipe for a local live stage, a CUPIK menu, and a single compact payload.
+python3 - <<'PY'
+from pathlib import Path
+path = Path("Justfile")
+text = path.read_text()
+changes = (
+    ('set unstable := true', 'set unstable := true\nset lists'),
+    ('quay.io/fedora/fedora:latest', 'quay.io/fedora/fedora:44'),
+    ('{{ PODMAN }} pull {{ image }} # Pull newer image', '{{ PODMAN }} image exists {{ image }}'),
+    ('mksquashfs $0 $1/squashfs.img -all-root -noappend',
+     'mksquashfs $0 $1/squashfs.img -noappend -comp xz -processors 2'),
+    ('-V titanoboa_boot', '-V CUPIK-LIVE'),
+    ('dosfstools {{ if arch', 'dosfstools mtools grub2-pc-modules {{ if arch'),
+    ('--add "dmsquash-live dmsquash-live-autooverlay"', '--add "dmsquash-live plymouth"'),
+    ('    cp -avf $ISOROOT/EFI/BOOT/shim.efi "$ISOROOT/EFI/BOOT/BOOT${ARCH_32}.efi"\n', ''),
+)
+for previous, updated in changes:
+    if text.count(previous) != 1:
+        raise SystemExit(f"Titanoboa recipe changed: {previous}")
+    text = text.replace(previous, updated)
+path.write_text(text)
+PY
+# Avoid Titanoboa's optional second compressed OCI copy and its permissive
+# installer polkit defaults. The separate live stage supplies its own session.
+runner_just=$(command -v just)
+build() { sudo env PATH="$PATH" CI=1 "$runner_just" "$@"; }
+build init-work
+build rootfs localhost/cupik-live:ci
+build initramfs
+build rootfs-clean-sysroot
+build rootfs-selinux-fix localhost/cupik-live:ci
+build squash squashfs
+build iso-organize NONE
+sudo install -m 0644 "$repo/live/grub.cfg" work/iso-root/boot/grub/grub.cfg
+build iso
+mkdir -p "$(dirname "$output")"
+sudo chown "$(id -u):$(id -g)" output.iso
+mv output.iso "$output"

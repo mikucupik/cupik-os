@@ -30,7 +30,7 @@ jobs:
             artifact: cupik-os-0.2.0-dev-x86_64
           - stage: after
             run: ""
-            artifact: cupik-os-0.3.0-dev-x86_64
+            artifact: cupik-os-0.4.0-dev-x86_64
     permissions:
       actions: read
       contents: read

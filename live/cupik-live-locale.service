@@ -1,0 +1,11 @@
+[Unit]
+Description=Select the CUPIK live session language
+Before=display-manager.service accounts-daemon.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/session-locale
+RemainAfterExit=yes
+
+[Install]
+WantedBy=graphical.target

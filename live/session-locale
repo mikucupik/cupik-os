@@ -1,0 +1,14 @@
+#!/usr/bin/bash
+set -euo pipefail
+
+locale=en_US.UTF-8
+read -r -a arguments </proc/cmdline
+for arg in "${arguments[@]}"; do
+    case "$arg" in
+        cupik.lang=pl_PL.UTF-8|cupik.lang=en_US.UTF-8|cupik.lang=fi_FI.UTF-8) locale=${arg#*=} ;;
+    esac
+done
+printf 'LANG=%s\n' "$locale" > /etc/locale.conf
+install -d -m 0700 /var/lib/AccountsService/users
+printf '[User]\nLanguage=%s\nSystemAccount=false\n' "$locale" > /var/lib/AccountsService/users/cupik-live
+chmod 0600 /var/lib/AccountsService/users/cupik-live
