@@ -97,6 +97,8 @@ def main():
                  r"trial\s+session|Windows\s+drive|nothing\s+you\s+do", 360, center=True)
             click(monitor, 0.55)
             send(monitor, "esc")
+            click(monitor, 0.55)
+            send(monitor, "ret")
             capture_desktop(monitor, frame, output / "02-desktop.png")
             if mode == "uefi-secure":
                 launch(monitor, "sh -c 'mokutil --sb-state | zenity --text-info'")
@@ -111,7 +113,8 @@ def main():
             # and its only disk is a disposable snapshot. Never start a write.
             launch(monitor, "liveinst")
             take(monitor, frame, output / "05-anaconda.png",
-                 r"welcome to|installation summary|installation destination|what language", 180, center=True)
+                 r"suggested languages|change system keyboard layout|installation summary|installation destination",
+                 180, center=True)
     (output / "last-frame.png").unlink(missing_ok=True)
 
 
