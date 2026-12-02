@@ -61,7 +61,13 @@ jobs:
           ARCH: ${{ matrix.arch }}
           BASE_IMAGE: ${{ matrix.base }}
         run: |
-          sudo podman pull --platform "linux/$ARCH" --retry 5 --retry-delay 5s "$BASE_IMAGE"
+          for attempt in 1 2 3; do
+            if sudo podman pull --platform "linux/$ARCH" "$BASE_IMAGE"; then
+              break
+            fi
+            [[ "$attempt" -lt 3 ]] || exit 1
+            sleep "$((attempt * 5))"
+          done
           sudo podman build --platform "linux/$ARCH" \
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
